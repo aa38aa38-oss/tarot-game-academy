@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>塔羅遊戲學院</title>
+<meta name="claude:search" content="用遊戲學塔羅牌的手機網頁，介面為繁體中文。包含記憶配對（翻開數字相同的小牌）、符號偵探（在大牌畫面上找出符號）與占卜小館（幫客人抽三張牌選出正確解讀）三個小遊戲，共用金幣與進度。深墨藍桌布配象牙色牌面與金色點綴，三個遊戲都使用 1909 年萊德偉特原版牌圖。類似塔羅學習 app、翻牌記憶遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 夜晚占卜桌上的遊戲學院，安靜、有手感
+   IDEA: 深色桌布上的牌卡、場景與占卜小館
+   PICTURE: 每個遊戲本身就是畫面：牌陣、牌面場景、顧客與三張牌
+   COLOUR+TYPE: 深墨藍桌布、象牙牌面、金色重點、四元素色；Noto Serif TC + Noto Sans TC
+   LAYOUT: 頂部導覽 → 大廳三個入口 → 各遊戲單欄，手機優先 */
+:root{color-scheme:light dark;--bg:light-dark(#18213a,#0c1120);--felt:light-dark(#222d4c,#141b30);--ink:#f3eee2;--dim:#b3b9cc;--gold:#e2bc5c;--ivory:#fbf6ea;--card-ink:#2a2418;--fire:#c8471b;--water:#23679f;--air:#9a7710;--earth:#2f7a4a;--ok:#6cc58a;--bad:#ef7a63}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#0c1120;--felt:#141b30}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+.view{display:none}.view.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--gold);color:#1a1606;font-weight:700;font-size:16px;cursor:pointer}
+.btn.ghost{background:none;border:1px solid rgba(226,188,92,.5);color:var(--gold)}
+.btn:focus-visible,.tile:focus-visible,.opt:focus-visible,.case:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stat{background:var(--felt);border-radius:10px;padding:6px 8px;text-align:center}
+.stat b{display:block;font:700 20px/1.2 "Noto Serif TC",serif;color:var(--gold);white-space:nowrap}
+.stat span{font-size:13px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-w" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 21 17 4"/><path d="M13 9.5c1.8-.6 3 .1 3.8 1.2M10.4 13.6c-1.8-.3-3 .4-3.6 1.6M16 6.2c1-.8 2.2-.8 3 0"/></g></symbol>
+  <symbol id="i-c" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h13c0 5-2.8 8.2-6.5 8.2S5.5 9 5.5 4Z"/><path d="M12 12.2V19M8 20.5h8"/></g></symbol>
+  <symbol id="i-s" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 14 5.5V15h-4V5.5Z"/><path d="M7 15.5h10M12 15.5v6"/></g></symbol>
+  <symbol id="i-p" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 4.6 14.2 10.4H20.2L15.4 14 17.2 19.6 12 16.2 6.8 19.6 8.6 14 3.8 10.4H9.8Z"/></g></symbol>
+</svg>
+
+<style>
+.bar{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 90%,#000);border-bottom:1px solid rgba(226,188,92,.2);backdrop-filter:blur(6px)}
+.bar .wrap{display:flex;align-items:center;gap:10px;min-height:52px}
+.bar a{color:var(--gold);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding-right:6px}
+.bar a[hidden]{display:none}
+.bar .ttl{font:700 17px "Noto Serif TC",serif;flex:1}
+.bar .coins{font-size:14px;color:var(--gold);white-space:nowrap}
+</style>
+<nav class="bar"><div class="wrap"><a href="#home" id="back" hidden>← 大廳</a><span class="ttl" id="barT">塔羅遊戲學院</span><span class="coins" id="barC"></span></div></nav>
+
+<!-- ================= 大廳 ================= -->
+<style>
+.hero{padding:22px 0 8px}
+.hero h1{font-size:clamp(30px,7vw,44px);font-weight:900}
+.hero p{color:var(--dim);margin:8px 0 0}
+.tiles{display:grid;gap:12px;padding:16px 0 40px}
+.tile{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--felt);border:1px solid rgba(226,188,92,.22);border-radius:16px;padding:14px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.tile svg{width:96px;height:96px}
+.tile h2{font-size:22px;margin-bottom:4px}
+.tile p{margin:0;color:var(--dim);font-size:14px}
+.tile .prog{margin-top:6px;color:var(--gold);font-size:14px;font-weight:700}
+</style>
+<section class="view" id="v-home">
+  <div class="wrap">
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p></div>
+    <div class="tiles">
+      <a class="tile" href="#memory">
+        <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="14" y="18" width="38" height="56" rx="5" fill="#fbf6ea" stroke="#c8471b" stroke-width="3" transform="rotate(-10 33 46)"/><rect x="44" y="20" width="38" height="56" rx="5" fill="#fbf6ea" stroke="#23679f" stroke-width="3" transform="rotate(8 63 48)"/><text x="30" y="56" font-size="22" font-weight="900" fill="#c8471b" font-family="serif" transform="rotate(-10 33 46)">5</text><text x="58" y="58" font-size="22" font-weight="900" fill="#23679f" font-family="serif" transform="rotate(8 63 48)">5</text></svg>
+        <div><h2>記憶配對</h2><p>56 張小牌，翻到數字相同、元素不同的兩張就得分。</p><div class="prog" id="pMem"></div></div>
+      </a>
+      <a class="tile" href="#symbols">
+        <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="16" y="10" width="50" height="76" rx="5" fill="#f5d46a" stroke="#e2bc5c" stroke-width="2"/><path d="M41 30c-5-7-15-7-15 0s10 7 15 0 15-7 15 0-10 7-15 0Z" fill="none" stroke="#2a2418" stroke-width="2.5"/><circle cx="58" cy="56" r="16" fill="rgba(255,255,255,.25)" stroke="#f3eee2" stroke-width="5"/><path d="M70 68 84 82" stroke="#f3eee2" stroke-width="7" stroke-linecap="round"/></svg>
+        <div><h2>符號偵探</h2><p>看線索，在牌面上找出藏著的符號，讀懂畫面在說什麼。</p><div class="prog" id="pSym"></div></div>
+      </a>
+      <a class="tile" href="#reading">
+        <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="8" y="62" width="80" height="10" rx="3" fill="#8a6a3d"/><rect x="18" y="34" width="18" height="28" rx="3" fill="#fbf6ea" stroke="#e2bc5c" stroke-width="2"/><rect x="39" y="30" width="18" height="32" rx="3" fill="#fbf6ea" stroke="#e2bc5c" stroke-width="2"/><rect x="60" y="34" width="18" height="28" rx="3" fill="#fbf6ea" stroke="#e2bc5c" stroke-width="2"/><path d="M48 10c4 6 4 10 0 13-4-3-4-7 0-13Z" fill="#f08a24"/><rect x="45" y="22" width="6" height="7" fill="#f3eee2"/></svg>
+        <div><h2>占卜小館</h2><p>客人帶著煩惱上門，抽三張牌，選出最準的解讀賺小費。</p><div class="prog" id="pRead"></div></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 記憶配對 ================= -->
+<style>
+.mtop{padding:14px 0 8px}
+.rule{margin:0 0 10px;color:var(--dim);font-size:14px}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-top:4px}
+.combo{font-size:14px;color:var(--gold);font-weight:700}
+.mrow .btn{min-height:40px;font-size:14px;padding:0 12px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.4vw,8px);background:var(--felt);padding:clamp(6px,2vw,14px);border-radius:16px;box-shadow:inset 0 0 0 1px rgba(226,188,92,.18);margin-bottom:180px}
+.card{aspect-ratio:5/7.4;perspective:600px;border:0;padding:0;background:none;cursor:pointer;border-radius:7px}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.in{position:relative;width:100%;height:100%;transition:transform .42s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.card.open .in{transform:rotateY(180deg)}
+.back,.face{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.back{background:radial-gradient(circle at 50% 50%,#2b3a66 0 18%,transparent 19%),repeating-linear-gradient(45deg,#1d2850 0 4px,#24315c 4px 8px);box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px #1d2850,0 2px 3px rgba(0,0,0,.35)}
+.back::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);font-size:clamp(12px,3.4vw,20px)}
+.face{transform:rotateY(180deg);background:var(--ivory);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 2px var(--c),0 2px 3px rgba(0,0,0,.35)}
+.face::before{content:"";position:absolute;inset:0 0 auto;height:22%;background:var(--c);opacity:.16}
+.face .r{font:900 clamp(15px,4.6vw,26px)/1 "Noto Serif TC",serif}
+.face svg{width:52%;height:auto}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.face .badge{position:absolute;left:2px;top:2px;min-width:16px;padding:0 3px;border-radius:4px;background:var(--c);color:#fff;font:700 11px/16px "Noto Sans TC",sans-serif;text-align:center;z-index:1}
+.grid.busy{pointer-events:none}
+.card{will-change:transform}
+.card.done{cursor:default}.card.done .face{opacity:.5}
+.card.hit .in{animation:pop .5s}.card.miss .face{animation:shake .4s}
+@keyframes pop{50%{transform:rotateY(180deg) scale(1.12)}}
+@keyframes shake{25%{translate:-3px 0}75%{translate:3px 0}}
+.info{position:fixed;left:0;right:0;bottom:0;z-index:3;background:color-mix(in srgb,var(--bg) 92%,#000);border-top:1px solid rgba(226,188,92,.3);padding:10px 0 calc(12px + env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.theme{font-weight:700;color:var(--gold);min-height:22px;font-size:15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.chip{background:var(--felt);border-radius:10px;padding:7px 10px;border-left:4px solid var(--c,#556);min-height:58px}
+.chip b{display:block;font-size:15px}.chip span{font-size:13px;color:var(--dim)}
+.hint{color:var(--dim);font-size:14px;margin:6px 0 0}
+.over{position:fixed;inset:0;background:rgba(6,9,18,.8);display:none;place-items:center;padding:16px;z-index:6;overflow:auto}
+.over.show{display:grid}
+.box{background:var(--bg);border:1px solid rgba(226,188,92,.4);border-radius:18px;padding:22px 18px;max-width:520px;width:100%}
+.box h2{font-size:30px;font-weight:900;margin:0 0 4px;color:var(--gold)}
+.box p{margin:4px 0 12px;color:var(--dim)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.law{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px}
+.law td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.law td:first-child{font:700 16px "Noto Serif TC",serif;color:var(--gold);width:3.2em;white-space:nowrap}
+.box .btn{width:100%}
+</style>
+<section class="view" id="v-memory">
+  <div class="wrap">
+    <div class="mtop">
+      <p class="rule">翻開兩張<strong>數字相同、元素不同</strong>的牌就得分。56 張全部翻開，遊戲結束。</p>
+      <div class="stats4">
+        <div class="stat"><b id="sc">0</b><span>分數</span></div>
+        <div class="stat"><b id="pr">0/28</b><span>配對</span></div>
+        <div class="stat"><b id="mv">0</b><span>翻牌次數</span></div>
+        <div class="stat"><b id="tm">0:00</b><span>時間</span></div>
+      </div>
+      <div class="mrow"><span class="combo" id="combo" aria-live="polite"></span><button class="btn ghost" id="restart">重新洗牌</button></div>
+    </div>
+    <div class="grid" id="grid" aria-label="牌陣"></div>
+  </div>
+  <aside class="info" aria-live="polite"><div class="wrap" id="info"></div></aside>
+  <div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="endT">
+    <div class="box">
+      <h2 id="endT">全部翻開了！</h2>
+      <p id="endMsg"></p>
+      <div class="res" id="res"></div>
+      <p style="color:var(--ink);font-weight:700;margin-bottom:4px">這局你練到的數字規律</p>
+      <table class="law" id="law"></table>
+      <button class="btn" id="replay">再玩一局</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 符號偵探 ================= -->
+<style>
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 0 40px}
+.case{background:var(--felt);border:1px solid rgba(226,188,92,.22);border-radius:12px;padding:8px;cursor:pointer;text-align:center}
+.case svg{width:100%;height:auto;border-radius:6px;display:block}
+.case b{display:block;margin-top:6px;font:700 15px "Noto Serif TC",serif}
+.case span{font-size:13px;color:var(--gold);letter-spacing:2px}
+.intro{padding:16px 0 0}.intro p{color:var(--dim);margin:6px 0 0}
+.det{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0 40px}
+@media(min-width:620px){.det{grid-template-columns:260px minmax(0,1fr);align-items:start}}
+.scene{position:relative;max-width:300px;margin:0 auto;width:100%}
+.scene svg{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 0 0 3px var(--gold),0 6px 18px rgba(0,0,0,.4);cursor:crosshair;touch-action:manipulation}
+.scene svg.shake{animation:shake .35s}
+.clue{background:var(--felt);border-radius:14px;padding:14px}
+.clue .lbl{font-size:13px;color:var(--dim)}
+.clue .q{font:700 19px/1.35 "Noto Serif TC",serif;margin:4px 0 8px}
+.lives{color:var(--gold);font-size:14px}
+.found{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.found li{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;font-size:14px}
+.found li b{color:var(--gold)}
+.msg{min-height:22px;font-size:14px;margin-top:6px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.ring{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:5 4}
+.ring.done{stroke:var(--ok);stroke-dasharray:none}
+.tap{fill:none;stroke:var(--bad);stroke-width:3;opacity:0;animation:fade .7s}
+@keyframes fade{0%{opacity:1}100%{opacity:0;r:22}}
+.sum{margin-top:10px;padding:12px;border-radius:12px;border:1px solid rgba(226,188,92,.45)}
+.sum h3{color:var(--gold);font-size:20px;margin-bottom:4px}
+.sum .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+<section class="view" id="v-symbols">
+  <div class="wrap" id="symList">
+    <div class="intro"><h2 style="font-size:26px">符號偵探</h2><p>每張牌都藏著幾個符號。照著線索在畫面上點出來，失誤越少星星越多。</p></div>
+    <div class="cases" id="cases"></div>
+  </div>
+  <div class="wrap" id="symPlay" hidden>
+    <div class="det">
+      <div class="scene" id="scene"></div>
+      <div>
+        <div class="clue">
+          <div class="lbl" id="cLbl"></div>
+          <div class="q" id="cQ"></div>
+          <div class="lives" id="cLives"></div>
+          <div class="msg" id="cMsg" aria-live="polite"></div>
+        </div>
+        <ul class="found" id="cFound"></ul>
+        <div id="cSum"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 占卜小館 ================= -->
+<style>
+.shop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 0 6px;flex-wrap:wrap}
+.shop h2{font-size:24px}.shop span{color:var(--dim);font-size:14px}
+.guest{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;background:var(--felt);border-radius:16px;padding:12px}
+.ava{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:900 24px "Noto Serif TC",serif;color:#fff}
+.guest b{font-size:16px}.guest small{color:var(--dim);font-size:13px;margin-left:6px}
+.bubble{margin-top:4px;background:var(--ivory);color:var(--card-ink);border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:16px}
+.spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 8px}
+.spread>div{display:flex;flex-direction:column}.spread .rc{flex:1}
+.pos{text-align:center;font-size:13px;color:var(--dim);margin-bottom:4px}
+.rc{aspect-ratio:5/7.6;border-radius:9px;background:var(--ivory);color:var(--c);box-shadow:inset 0 0 0 3px var(--c),0 4px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;animation:deal .45s both}
+.rc.back2{background:repeating-linear-gradient(45deg,#1d2850 0 5px,#24315c 5px 10px);box-shadow:inset 0 0 0 3px var(--gold);animation:none}
+.rc .num{font:900 clamp(16px,4.5vw,24px)/1 "Noto Serif TC",serif}
+.rc svg{width:44%;height:auto}
+.rc .nm{font:700 clamp(13px,3.6vw,16px)/1.2 "Noto Serif TC",serif;color:var(--card-ink)}
+.rc .kw{font-size:13px;color:#5d5444;line-height:1.3}
+.rc.maj{--c:#7a5c12;background:linear-gradient(#fbf6ea,#f3e6c4)}
+.spread .rc.art{flex:none}.rc.art{aspect-ratio:auto;padding:0;overflow:hidden;background:#e9e0c8;box-shadow:0 0 0 2px var(--c),0 4px 10px rgba(0,0,0,.35)}
+.rc.art img{display:block;width:100%;height:auto;aspect-ratio:200/344;object-fit:cover}
+.cap{text-align:center;margin-top:6px;line-height:1.3}
+.cap b{display:block;font:700 15px/1.25 "Noto Serif TC",serif;color:var(--ink)}
+.cap span{display:block;font-size:13px;color:var(--dim);margin-top:2px}
+.cap i{font-style:normal;color:var(--c);font-size:13px}
+@keyframes deal{from{transform:translateY(-16px) rotate(-4deg);opacity:0}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--felt);border:1px solid rgba(226,188,92,.25);border-radius:12px;padding:12px 14px;cursor:pointer;font-size:15px;line-height:1.55;min-height:44px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--felt))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--felt))}
+.opt:disabled{cursor:default}
+.fb{margin:12px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:15px}
+.fb b{color:var(--gold)}
+.day{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--dim)}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18)}
+.dot.y{background:var(--ok)}.dot.n{background:var(--bad)}.dot.c{background:var(--gold)}
+</style>
+<section class="view" id="v-reading">
+  <div class="wrap" style="padding-bottom:40px">
+    <div class="shop"><h2 id="shopName">路邊小攤</h2><span id="shopInfo"></span></div>
+    <div class="day" id="dayDots"></div>
+    <div id="readBody" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<script>
+{
+/* ---------- 共用資料 ---------- */
+const SUITS=[{k:'w',n:'權杖',e:'火',c:'var(--fire)'},{k:'c',n:'聖杯',e:'水',c:'var(--water)'},{k:'s',n:'寶劍',e:'風',c:'var(--air)'},{k:'p',n:'錢幣',e:'土',c:'var(--earth)'}];
+const RANKS=[{l:'A',n:'王牌',t:'開始・潛能・種子'},{l:'2',n:'二',t:'平衡・選擇・伙伴'},{l:'3',n:'三',t:'成長・合作・初步成果'},{l:'4',n:'四',t:'穩定・基礎・停下來'},{l:'5',n:'五',t:'衝突・失去・挑戰'},{l:'6',n:'六',t:'和諧・給予・修復'},{l:'7',n:'七',t:'評估・考驗・反思'},{l:'8',n:'八',t:'行動・變動・力量'},{l:'9',n:'九',t:'接近完成・獨立・極致'},{l:'10',n:'十',t:'完成・結束・交棒'},{l:'侍',n:'侍者',t:'學習・好奇・消息'},{l:'騎',n:'騎士',t:'行動・追求・衝勁'},{l:'后',n:'皇后',t:'向內掌握・滋養'},{l:'王',n:'國王',t:'向外掌控・權威'}];
+const KW={
+ w:['靈感爆發、新計畫','規劃未來、做決定','擴展視野、等待成果','慶祝、安定歸屬','競爭、意見衝突','勝利、獲得肯定','堅守立場、捍衛','快速進展、消息飛來','堅持到底、保持戒備','責任過重、扛太多','熱情探索、新點子','衝動冒險、說走就走','自信、有魅力','有遠見的領袖'],
+ c:['新的感情、情感湧現','互相吸引、結合','友誼、一起慶祝','冷淡、錯過機會','失落、悲傷','懷舊、童真','幻想、選擇太多','離開、尋找意義','心願達成','家庭幸福圓滿','感性的訊息、創意','浪漫的追求','同理、溫柔','情緒成熟、包容'],
+ s:['洞見、真相突破','僵局、難以抉擇','心碎、傷痛','休息、復原','爭執、贏了卻失去','過渡、離開困境','策略、隱瞞','受困、自我設限','焦慮、失眠','谷底、徹底結束','好奇、警覺','急躁、直衝向前','理性、清晰','權威、公正判斷'],
+ p:['新的財富機會','兼顧多事、保持彈性','團隊合作、技藝','守財、控制','匱乏、困境','慷慨、施與受','耐心等待收成','精進技藝、勤奮','自給自足、享受成果','家族財富、傳承','務實學習、新目標','穩健、可靠','照顧、務實','富足、成功']};
+const MAJ=[['愚者','新的開始、冒險'],['魔術師','創造、行動力'],['女祭司','直覺、靜觀'],['皇后','豐盛、滋養'],['皇帝','秩序、掌控'],['教皇','傳統、指導'],['戀人','選擇、結合'],['戰車','意志、勝利'],['力量','溫柔的勇氣'],['隱士','獨處、內省'],['命運之輪','轉變、時機'],['正義','公平、因果'],['吊人','換個角度、暫停'],['死神','結束與轉化'],['節制','調和、耐心'],['惡魔','束縛、誘惑'],['塔','突變、崩解'],['星星','希望、療癒'],['月亮','不安、迷惘'],['太陽','喜悅、成功'],['審判','覺醒、重生'],['世界','完成、圓滿']];
+const ROMAN=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('tga.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tga.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- 路由 ---------- */
+const TITLES={home:'塔羅遊戲學院',memory:'記憶配對',symbols:'符號偵探',reading:'占卜小館'};
+function route(){
+ let v=location.hash.slice(1);if(!TITLES[v])v='home';
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ $('back').hidden=v==='home';$('barT').textContent=TITLES[v];
+ if(v==='home')home();
+ if(v==='memory'&&!deck)deal();
+ if(v==='symbols')caseList();
+ if(v==='reading')readInit();
+ updCoins();window.scrollTo(0,0);
+}
+function updCoins(){$('barC').textContent='金幣 '+store.get('coins',0)}
+function home(){
+ const b=store.get('memBest',0);$('pMem').textContent=b?'最高分 '+b:'還沒玩過';
+ const st=store.get('stars',{});const tot=Object.values(st).reduce((a,b)=>a+b,0);$('pSym').textContent=`星星 ${tot}/${CASES.length*3}`;
+ $('pRead').textContent=`${shopLv().n}・已接待 ${store.get('served',0)} 位客人`;
+}
+
+/* ---------- 記憶配對 ---------- */
+const grid=$('grid'),info=$('info');
+let deck=null,open,done,score,pairs,moves,combo,best,t0,tick,pending;
+const nm=c=>SUITS[c.s].n+RANKS[c.r].n;
+const chip=c=>`<div class="chip" style="--c:${SUITS[c.s].c}"><b>${nm(c)}<span>・${SUITS[c.s].e}</span></b><span>${KW[SUITS[c.s].k][c.r]}</span></div>`;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function idle(){info.innerHTML=`<div class="theme">翻一張牌開始</div><p class="hint">找數字相同的牌：例如「權杖五」配「聖杯五」。每個數字有 4 張，可以配成 2 對。</p>`}
+function deal(){
+ deck=[];SUITS.forEach((_,s)=>RANKS.forEach((_,r)=>deck.push({s,r})));shuffle(deck);
+ open=[];done=new Set();score=0;pairs=0;moves=0;combo=0;best=0;t0=0;pending=null;clearInterval(tick);
+ grid.innerHTML=deck.map((c,i)=>`<button class="card" data-i="${i}" aria-label="蓋著的牌"><div class="in"><div class="back"></div><div class="face" style="--c:${SUITS[c.s].c}"><span class="r">${RANKS[c.r].l}</span><svg><use href="#i-${SUITS[c.s].k}"/></svg></div></div></button>`).join('');
+ if(hasArt)addArt();
+ $('over').classList.remove('show');stats();idle();$('combo').textContent='';
+ shuffleAnim();
+}
+/* 原版牌圖：放在 cards/ 資料夾（Wands01.jpg … Pents14.jpg），沒有就用手繪牌面 */
+const ART=['Wands','Cups','Swords','Pents'];
+const artSrc=c=>`cards/${ART[c.s]}${String(c.r+1).padStart(2,'0')}.jpg`;
+let hasArt=false;
+function addArt(){[...grid.children].forEach((b,i)=>{const f=b.querySelector('.face');if(f.querySelector('img'))return;const c=deck[i];f.insertAdjacentHTML('beforeend',`<img src="${artSrc(c)}" alt=""><span class="badge">${RANKS[c.r].l}</span>`)})}
+{const probe=new Image();probe.onload=()=>{hasArt=true;if(deck)addArt();if(rs&&rs.cards&&location.hash==='#reading')renderRead();if(location.hash==='#symbols'&&!$('symList').hidden)caseList()};probe.src='cards/Wands01.jpg'}
+/* 雜亂洗牌：全部收成一疊 → 亂飛亂轉兩輪 → 收回 → 一張張發回原位 */
+let shuffling=false;
+function shuffleAnim(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!grid.animate)return;
+ const g=grid.getBoundingClientRect();if(!g.width)return;
+ const cx=g.left+g.width/2,cy=g.top+Math.min(g.height,innerHeight)/2-20;
+ const j=()=>Math.random()-.5,cards=[...grid.children];
+ shuffling=true;grid.classList.add('busy');info.innerHTML='<div class="theme">洗牌中……</div><p class="hint">牌混在一起了，等牌發好就可以開始翻。</p>';
+ let left=cards.length;
+ cards.forEach((el,i)=>{
+  const r=el.getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+  const T=(x,y,a)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${a.toFixed(1)}deg)`;
+  const pile=T(dx+j()*6,dy+j()*6,j()*14);
+  const a1=el.animate([
+   {transform:T(dx,dy,j()*10)},
+   {transform:T(dx+j()*g.width*.9,dy+j()*g.width*.7,j()*220),offset:.3},
+   {transform:T(dx+j()*g.width*.9,dy+j()*g.width*.7,j()*220),offset:.6},
+   {transform:T(dx+j()*40,dy+j()*30,j()*60),offset:.8},
+   {transform:pile}],{duration:1150,easing:'ease-in-out',fill:'forwards'});
+  a1.finished.then(()=>{
+   const a2=el.animate([{transform:pile},{transform:'none'}],{duration:380,delay:i*16,easing:'cubic-bezier(.2,.9,.3,1)',fill:'backwards'});
+   a1.cancel();
+   a2.finished.then(()=>{if(--left===0){shuffling=false;grid.classList.remove('busy');idle()}});
+  }).catch(()=>{});
+ });
+}
+function stats(){$('sc').textContent=score;$('pr').textContent=pairs+'/28';$('mv').textContent=moves;$('tm').textContent=fmt(t0?Math.floor((Date.now()-t0)/1000):0)}
+const el=i=>grid.children[i];
+function closePending(){if(!pending)return;clearTimeout(pending);pending=null;open.forEach(i=>{const e=el(i);e.classList.remove('open','miss');e.setAttribute('aria-label','蓋著的牌')});open=[]}
+function flip(i){
+ if(shuffling||done.has(i)||open.includes(i))return;
+ if(pending)closePending();
+ if(!t0){t0=Date.now();tick=setInterval(stats,1000)}
+ const e=el(i),c=deck[i];e.classList.add('open');e.setAttribute('aria-label',nm(c));open.push(i);
+ if(open.length===1){info.innerHTML=`<div class="theme">數字 ${RANKS[c.r].l}：${RANKS[c.r].t}</div><div class="pair">${chip(c)}<div class="chip"><span>再翻一張數字 ${RANKS[c.r].l} 的牌</span></div></div>`;return}
+ moves++;const [a,b]=open.map(k=>deck[k]);
+ if(a.r===b.r){
+  combo++;best=Math.max(best,combo);const gain=10+(combo-1)*5;score+=gain;pairs++;
+  open.forEach(k=>{done.add(k);const x=el(k);x.classList.add('done','hit');x.setAttribute('aria-label',nm(deck[k])+'，已配對')});
+  info.innerHTML=`<div class="theme">配對成功 +${gain}｜數字 ${RANKS[a.r].l}：${RANKS[a.r].t}</div><div class="pair">${chip(a)}${chip(b)}</div>`;
+  $('combo').textContent=combo>1?`連續配對 ×${combo}`:'';open=[];stats();
+  if(done.size===56)setTimeout(memEnd,700);
+ }else{
+  combo=0;$('combo').textContent='';open.forEach(k=>el(k).classList.add('miss'));
+  info.innerHTML=`<div class="theme">數字不同：${RANKS[a.r].l} 和 ${RANKS[b.r].l}，記住它們的位置</div><div class="pair">${chip(a)}${chip(b)}</div>`;
+  pending=setTimeout(closePending,1100);stats();
+ }
+}
+grid.addEventListener('click',ev=>{const b=ev.target.closest('.card');if(b)flip(+b.dataset.i)});
+function memEnd(){
+ clearInterval(tick);const secs=Math.floor((Date.now()-t0)/1000),acc=Math.round(28/moves*100);
+ const prev=store.get('memBest',0),isBest=score>prev;if(isBest)store.set('memBest',score);
+ const earn=Math.round(score/10);addCoins(earn);
+ $('endMsg').textContent=(isBest?'新的最高分！':`你的最高分：${prev}`)+`　獲得 ${earn} 金幣`;
+ $('res').innerHTML=[[score,'分數'],[fmt(secs),'時間'],[acc+'%','命中率'],[moves,'翻牌次數'],['×'+best,'最長連擊'],[pairs+'/28','配對']].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('law').innerHTML=RANKS.map(r=>`<tr><td>${r.l}</td><td>${r.t}</td></tr>`).join('');
+ $('over').classList.add('show');$('replay').focus();
+}
+$('replay').addEventListener('click',deal);$('restart').addEventListener('click',deal);
+function addCoins(n){store.set('coins',store.get('coins',0)+n);updCoins()}
+
+/* ---------- 符號偵探：場景 ---------- */
+const star=(cx,cy,R,r,n,f)=>{let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,d=i%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(1)+','+(cy+d*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${f}"/>`};
+const rays=(cx,cy,r1,r2,n,f)=>{let s='';for(let i=0;i<n;i++){const a=2*Math.PI*i/n,b=a+Math.PI/n*.5,c=a-Math.PI/n*.5;s+=`<polygon points="${(cx+r1*Math.cos(b)).toFixed(1)},${(cy+r1*Math.sin(b)).toFixed(1)} ${(cx+r2*Math.cos(a)).toFixed(1)},${(cy+r2*Math.sin(a)).toFixed(1)} ${(cx+r1*Math.cos(c)).toFixed(1)},${(cy+r1*Math.sin(c)).toFixed(1)}" fill="${f}"/>`}return s};
+const SK='#f1d3b3',K='#2a2418';
+const CASES=[
+ {id:'fool',no:0,n:'愚者',m:'帶著純真踏出第一步：新的開始、冒險與信任。',bg:'#f3cf5e',
+  art:`<rect width="200" height="300" fill="#f3cf5e"/>${rays(160,45,20,30,12,'#fff6d6')}<circle cx="160" cy="45" r="20" fill="#fffbe9"/><path d="M0 175 40 120 75 160 110 112 150 165 200 128V300H0Z" fill="#c9d6e3"/><rect x="150" y="205" width="50" height="95" fill="#5b7186"/><path d="M0 205H150L162 300H0Z" fill="#8a6a3d"/><path d="M0 205H150" stroke="#5e8f3e" stroke-width="5"/><path d="M92 188 88 206M108 188 114 204" stroke="${K}" stroke-width="4"/><path d="M84 115H116L124 190H76Z" fill="#3c6e9e"/><rect x="80" y="150" width="40" height="5" fill="#e2bc5c"/><circle cx="100" cy="100" r="12" fill="${SK}"/><path d="M88 92Q100 76 113 92Z" fill="#b5332a"/><line x1="112" y1="125" x2="148" y2="80" stroke="#6b4a26" stroke-width="3"/><circle cx="150" cy="76" r="9" fill="#a8332d"/><line x1="86" y1="125" x2="70" y2="140" stroke="#3c6e9e" stroke-width="6"/><circle cx="67" cy="143" r="6.5" fill="#fff"/><circle cx="67" cy="143" r="2.5" fill="#e8dcbf"/><ellipse cx="55" cy="232" rx="15" ry="9" fill="#fff"/><circle cx="42" cy="221" r="6.5" fill="#fff"/><path d="M47 238v11M62 238v11" stroke="#fff" stroke-width="3"/>`,
+  hs:[{k:'白太陽',q:'照亮旅程、象徵全新開始的光',w:'純粹的能量與祝福，代表一切剛開始、充滿可能。',c:[[160,45,28]]},
+      {k:'白玫瑰',q:'象徵還沒被欲望染色的純真之心',w:'純潔與天真，愚者用最單純的眼光看世界。',c:[[67,143,14]]},
+      {k:'小白狗',q:'跟在腳邊，像陪伴也像警告的本能',w:'忠誠與本能，提醒你注意腳下，也鼓勵你前進。',c:[[50,230,20]]},
+      {k:'行囊',q:'只帶最少的東西上路：過去的經驗與潛能',w:'輕裝上陣，該帶的都在裡面了，不必背負太多。',c:[[150,76,15]]},
+      {k:'懸崖邊',q:'再往前一步就是未知',w:'信念的一躍：不知道結果，但仍願意出發。',c:[[156,232,18],[160,270,18]]}]},
+ {id:'magician',no:1,n:'魔術師',m:'把想法化為行動：意志力、創造力、資源齊備。',
+  art:`<rect width="200" height="300" fill="#f5d46a"/><path d="M78 112H122L130 235H70Z" fill="#b5332a"/><path d="M92 112H108L110 235H90Z" fill="#f4efe2"/><circle cx="100" cy="96" r="12" fill="${SK}"/><path d="M100 66c-6-8-18-8-18 0s12 8 18 0 18-8 18 0-12 8-18 0Z" fill="none" stroke="${K}" stroke-width="3"/><line x1="115" y1="120" x2="135" y2="62" stroke="#b5332a" stroke-width="7" stroke-linecap="round"/><line x1="136" y1="64" x2="140" y2="34" stroke="#fffbe9" stroke-width="4" stroke-linecap="round"/><line x1="85" y1="122" x2="62" y2="170" stroke="#b5332a" stroke-width="7" stroke-linecap="round"/><line x1="62" y1="170" x2="58" y2="184" stroke="${SK}" stroke-width="3" stroke-linecap="round"/><rect x="18" y="198" width="164" height="12" fill="#8a6a3d"/><rect x="24" y="210" width="152" height="48" fill="#6d5230"/><use href="#i-w" x="33" y="174" width="24" height="24" color="#c8471b"/><use href="#i-c" x="68" y="174" width="24" height="24" color="#23679f"/><use href="#i-s" x="108" y="174" width="24" height="24" color="#6b5a20"/><use href="#i-p" x="143" y="174" width="24" height="24" color="#2f7a4a"/><path d="M20 290V272M40 290V274M60 290V272M80 290V274M100 290V272M120 290V274M140 290V272M160 290V274M180 290V272" stroke="#3f6d3a" stroke-width="2"/>${[20,60,100,140,180].map(x=>`<circle cx="${x}" cy="270" r="8" fill="#c23b33"/>`).join('')}${[40,80,120,160].map(x=>`<circle cx="${x}" cy="272" r="7" fill="#fff"/>`).join('')}`,
+  hs:[{k:'無限符號 ∞',q:'頭頂上無窮無盡的潛能',w:'永恆與無限的意志力：只要專注，能量源源不絕。',c:[[100,66,20]]},
+      {k:'一手指天、一手指地',q:'把天上的靈感帶到地上的手勢',w:'「如其在上，如其在下」：他是連結想法與現實的通道。',c:[[138,48,22],[60,176,16]]},
+      {k:'桌上的四元素',q:'手邊已經擁有的全部資源',w:'權杖、聖杯、寶劍、錢幣代表火水風土，工具都齊了。',c:[[45,186,18],[80,186,18],[120,186,18],[155,186,18]]},
+      {k:'紅玫瑰與白百合',q:'熱情與純潔並存的花',w:'紅色是欲望與熱情，白色是純粹的心靈，兩者平衡。',c:[[60,272,22],[100,272,22],[140,272,22],[20,272,14],[180,272,14]]}]},
+ {id:'priestess',no:2,n:'女祭司',m:'安靜地聆聽內在：直覺、潛意識、隱藏的知識。',
+  art:`<rect width="200" height="300" fill="#cfe0ee"/><rect x="42" y="36" width="116" height="210" fill="#5d8a5a"/>${[[58,58],[142,58],[58,108],[142,108],[58,158],[142,158]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#c23b33"/>`).join('')}<rect x="10" y="28" width="32" height="236" fill="${K}"/><text x="26" y="62" fill="#fff" font-size="18" font-weight="700" text-anchor="middle" font-family="serif">B</text><rect x="158" y="28" width="32" height="236" fill="#f7f3e8" stroke="${K}" stroke-width="1.5"/><text x="174" y="62" fill="${K}" font-size="18" font-weight="700" text-anchor="middle" font-family="serif">J</text><rect x="0" y="252" width="200" height="48" fill="#9fb8cc"/><path d="M74 112H126L142 252H58Z" fill="#3e6fa8"/><path d="M100 118v22M91 127h18" stroke="#fff" stroke-width="3"/><circle cx="100" cy="96" r="12" fill="${SK}"/><rect x="80" y="160" width="40" height="17" rx="4" fill="#fffbe9" stroke="${K}"/><text x="100" y="172.5" font-size="9.5" font-weight="700" text-anchor="middle" fill="${K}" font-family="serif">TORA</text><path d="M70 262a30 14 0 0 0 60 0 30 9 0 0 1-60 0Z" fill="#fffbe9" stroke="${K}"/>`,
+  hs:[{k:'黑白雙柱 B 與 J',q:'她安坐在兩個對立的極端之間',w:'黑與白、陰與陽：女祭司守在對立之間，看見兩邊。',c:[[26,90,20],[26,160,20],[26,230,20],[174,90,20],[174,160,20],[174,230,20]]},
+      {k:'石榴帷幕',q:'藏在身後、還沒揭開的豐饒奧祕',w:'帷幕後是潛意識的世界，答案要靜下心才看得見。',c:[[58,58,15],[142,58,15],[58,108,15],[142,108,15],[58,158,15],[142,158,15]]},
+      {k:'卷軸 TORA',q:'只露出一部分的神聖知識',w:'知識還沒完全公開：有些事要靠直覺而不是邏輯。',c:[[100,168,20]]},
+      {k:'腳邊的新月',q:'掌管直覺、潛意識與週期的天體',w:'月亮代表直覺和情緒的潮汐，女祭司與它相連。',c:[[100,265,24]]}]},
+ {id:'tower',no:16,n:'塔',m:'突如其來的崩解：假象倒塌，真相浮現。',
+  art:`<rect width="200" height="300" fill="#1d2338"/>${[[20,60],[175,40],[30,250],[180,230],[150,120],[25,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#ffe14d"/>`).join('')}<path d="M40 300 80 215H120L160 300Z" fill="#55504a"/><rect x="78" y="90" width="44" height="128" fill="#9a948a"/><path d="M74 90H126L120 80H80Z" fill="#7f796f"/><rect x="93" y="118" width="14" height="18" fill="#f08a24"/><rect x="85" y="160" width="12" height="16" fill="#f08a24"/><rect x="104" y="185" width="12" height="16" fill="#f08a24"/><path d="M30 8 72 44 60 50 100 86 74 54 87 49 50 10Z" fill="#ffe14d"/><g transform="rotate(25 132 70)"><path d="M118 78l4-13 6 7 5-10 5 10 6-7 2 13Z" fill="#e2bc5c"/></g><g transform="rotate(155 45 150)"><circle cx="45" cy="138" r="6.5" fill="${SK}"/><rect x="39" y="145" width="12" height="22" rx="3" fill="#3e6fa8"/></g><g transform="rotate(205 158 175)"><circle cx="158" cy="163" r="6.5" fill="${SK}"/><rect x="152" y="170" width="12" height="22" rx="3" fill="#b5332a"/></g>`,
+  hs:[{k:'閃電',q:'從天而降、一瞬間擊中的覺醒',w:'突如其來的真相或事件，打破原本的安穩。',c:[[60,45,26]]},
+      {k:'掉落的王冠',q:'被打落的權威與自以為是',w:'驕傲與假象被推翻：以為穩固的地位其實是空的。',c:[[132,70,16]]},
+      {k:'墜落的人',q:'失去控制、只能放手的人們',w:'無法再抓住什麼，只能接受改變正在發生。',c:[[45,150,18],[158,176,18]]},
+      {k:'險峰上的岩石',q:'這座建築的基礎本來就不穩',w:'蓋在孤立山頭的塔：建立在錯誤基礎上的事物終會倒下。',c:[[100,262,30]]}]},
+ {id:'star',no:17,n:'星星',m:'風暴之後的平靜：希望、療癒、重新相信。',
+  art:`<rect width="200" height="300" fill="#1f3366"/>${star(100,55,28,11,8,'#ffe9a8')}${[[30,30],[170,30],[25,88],[175,88],[42,128],[158,128],[100,112]].map(([x,y])=>star(x,y,9,3.6,8,'#fff6d6')).join('')}<path d="M0 232Q60 216 112 232V300H0Z" fill="#5e8f3e"/><path d="M112 232Q160 220 200 228V300H112Z" fill="#3c78b5"/><rect x="18" y="150" width="6" height="84" fill="#5a3d22"/><circle cx="21" cy="152" r="17" fill="#3f6d3a"/><path d="M13 140q8-9 15 0-6-2-7 7Z" fill="#e85d3a"/><path d="M94 150H116L128 226H82Z" fill="#a9c2dd"/><circle cx="105" cy="140" r="11" fill="${SK}"/><path d="M66 196h15l3 19H63Z" fill="#c98a3a"/><path d="M68 214q2 12-4 22" stroke="#9fd0f0" stroke-width="3" fill="none"/><path d="M134 192h15l3 19h-21Z" fill="#c98a3a"/><path d="M150 208q8 12 6 24" stroke="#9fd0f0" stroke-width="3" fill="none"/>`,
+  hs:[{k:'大八芒星',q:'黑夜裡最亮、指引方向的那一顆',w:'希望與方向：最糟的時候過去了，前方有光。',c:[[100,55,30]]},
+      {k:'兩只水罐',q:'同時澆灌水池與大地的雙手',w:'滋養內在情感（水）也滋養現實生活（土），身心一起療癒。',c:[[73,205,16],[142,202,16]]},
+      {k:'樹上的鳥',q:'棲息在樹上、象徵思想高飛的生物',w:'朱鷺代表智慧與靈魂，思緒重新變得清明。',c:[[21,143,14]]},
+      {k:'七顆小星',q:'環繞在旁、更細小的指引',w:'許多小小的光：希望不只一個來源。',c:[[30,30,12],[170,30,12],[25,88,12],[175,88,12],[42,128,12],[158,128,12],[100,112,12]]}]},
+ {id:'sun',no:19,n:'太陽',m:'毫無保留的光：喜悅、成功、活力與坦率。',
+  art:`<rect width="200" height="300" fill="#8ec3e6"/>${rays(100,62,32,48,16,'#ffb52e')}<circle cx="100" cy="62" r="32" fill="#ffcf33"/><circle cx="90" cy="56" r="3" fill="${K}"/><circle cx="110" cy="56" r="3" fill="${K}"/><path d="M88 72q12 9 24 0" stroke="${K}" stroke-width="2.5" fill="none"/><rect x="0" y="170" width="200" height="42" fill="#a59c8e"/><path d="M0 184H200M0 198H200M30 170v14M70 170v14M110 170v14M150 170v14M50 184v14M90 184v14M130 184v14M170 184v14" stroke="#8a8174" stroke-width="1.5"/><path d="M150 170V150M180 170V146" stroke="#3f6d3a" stroke-width="3"/>${[[150,148],[180,143]].map(([x,y])=>`${rays(x,y,6,12,10,'#ffcf33')}<circle cx="${x}" cy="${y}" r="6" fill="#6b4a26"/>`).join('')}<rect x="0" y="212" width="200" height="88" fill="#7aa74c"/><line x1="66" y1="218" x2="40" y2="140" stroke="#6b4a26" stroke-width="3"/><path d="M40 140Q25 132 12 146Q24 154 36 166Z" fill="#c23b33"/><ellipse cx="102" cy="238" rx="38" ry="15" fill="#fff"/><path d="M134 232l14-16 6 6-12 16Z" fill="#fff"/><path d="M78 250v24M92 252v22M114 252v22M128 250v24" stroke="#fff" stroke-width="5"/><circle cx="98" cy="196" r="9" fill="${SK}"/><path d="M98 205v20M84 208l14 4 14-4" stroke="${SK}" stroke-width="4" stroke-linecap="round"/>`,
+  hs:[{k:'太陽',q:'毫無保留、照亮一切的光源',w:'成功、活力與清晰：事情攤在陽光下，一切都看得見。',c:[[100,62,38]]},
+      {k:'向日葵',q:'朝著光生長的植物',w:'生命力與成長：自然地往好的方向前進。',c:[[150,148,14],[180,143,14]]},
+      {k:'孩子與白馬',q:'沒有負擔、張開雙臂的喜悅',w:'純真與自由：用孩子般的心情享受當下。',c:[[98,206,18],[104,240,22]]},
+      {k:'紅旗',q:'高高舉起、迎風飄揚的熱情',w:'行動力與熱情：大方地展現自己。',c:[[30,150,20]]}]}
+];
+/* 原圖熱區：座標系 200×344（原圖縮放到這個大小），順序對應各牌的 hs */
+const ART_HS={
+ fool:[[[170,25,28]],[[170,95,13]],[[153,240,22]],[[140,62,16]],[[60,280,25],[110,278,25],[155,290,20]]],
+ magician:[[[85,68,17]],[[35,45,20],[152,178,16]],[[25,198,15],[43,173,18],[75,197,14],[100,200,14],[95,218,12]],[[20,270,18],[45,282,20],[85,280,22],[120,275,22],[160,280,22],[95,240,18],[70,22,15],[145,20,15],[15,40,14],[178,55,14]]],
+ priestess:[[[25,100,20],[25,150,20],[25,200,20],[25,250,20],[168,100,20],[168,150,20],[168,200,20],[168,250,20]],[[62,58,13],[138,55,13],[57,78,13],[142,78,13],[57,133,12],[142,130,12],[57,200,10]],[[97,182,18]],[[140,258,18],[112,280,22],[146,236,13]]],
+ tower:[[[165,30,22],[140,52,18]],[[58,30,22]],[[35,170,22],[40,210,22],[145,170,22],[155,215,22]],[[75,270,25],[125,270,25]]],
+ star:[[[102,60,32]],[[43,200,15],[170,163,15]],[[168,100,13]],[[33,28,13],[167,32,13],[32,70,13],[167,72,13],[53,110,13],[143,110,13],[32,140,13]]],
+ sun:[[[97,60,45]],[[22,152,14],[50,153,14],[85,150,14],[177,182,14]],[[70,213,25],[100,262,35],[130,230,18]],[[165,75,18],[140,120,22],[115,160,20],[160,278,14]]]};
+let artMode=false;
+const hc=h=>artMode&&h.a?h.a:h.c;
+const pad2=n=>String(n).padStart(2,'0');
+const sceneSvg=(c,cls='',big=false)=>artMode&&c.hs[0].a
+ ?`<svg viewBox="0 0 200 344" class="${cls}" role="img" aria-label="${c.n}牌面"><image href="cards/${big?'lg/':''}Major${pad2(c.no)}.jpg" width="200" height="344" preserveAspectRatio="none"/></svg>`
+ :`<svg viewBox="0 0 200 300" class="${cls}" role="img" aria-label="${c.n}牌面">${c.art}</svg>`;
+CASES.forEach(c=>(ART_HS[c.id]||[]).forEach((a,i)=>c.hs[i].a=a));
+
+function caseList(){
+ artMode=hasArt;$('symList').hidden=false;$('symPlay').hidden=true;
+ const st=store.get('stars',{});
+ $('cases').innerHTML=CASES.map(c=>`<button class="case" data-id="${c.id}">${sceneSvg(c)}<b>${ROMAN[c.no]} ${c.n}</b><span>${'★'.repeat(st[c.id]||0)}${'☆'.repeat(3-(st[c.id]||0))}</span></button>`).join('');
+}
+$('cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(b)play(CASES.find(c=>c.id===b.dataset.id))});
+let cur,order,step,miss,svgEl;
+function play(c){
+ cur=c;order=shuffle(c.hs.map((_,i)=>i));step=0;miss=0;
+ $('symList').hidden=true;$('symPlay').hidden=false;window.scrollTo(0,0);
+ $('scene').innerHTML=sceneSvg(c,'',true);svgEl=$('scene').querySelector('svg');
+ svgEl.insertAdjacentHTML('beforeend','<g id="marks"></g>');
+ svgEl.addEventListener('click',tapScene);
+ $('cFound').innerHTML='';$('cSum').innerHTML='';$('cMsg').textContent='';clue();
+}
+function clue(){
+ const h=cur.hs[order[step]];
+ $('cLbl').textContent=`${ROMAN[cur.no]} ${cur.n}・線索 ${step+1}/${cur.hs.length}`;
+ $('cQ').textContent='找出：'+h.q;
+ $('cLives').textContent='失誤 '+miss+' 次';
+}
+const inside=(h,x,y)=>hc(h).some(([cx,cy,r])=>(x-cx)**2+(y-cy)**2<=r*r);
+function tapScene(e){
+ if(step>=cur.hs.length)return;
+ const pt=svgEl.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svgEl.getScreenCTM().inverse());
+ const target=cur.hs[order[step]],marks=svgEl.querySelector('#marks'),msg=$('cMsg');
+ if(inside(target,p.x,p.y)){
+  marks.insertAdjacentHTML('beforeend',hc(target).map(([x,y,r])=>`<circle class="ring done" cx="${x}" cy="${y}" r="${r}"/>`).join(''));
+  $('cFound').insertAdjacentHTML('beforeend',`<li><b>${target.k}</b>：${target.w}</li>`);
+  msg.className='msg ok';msg.textContent='找到了！';step++;
+  if(step<cur.hs.length)clue();else finishCase();
+  return;
+ }
+ const doneIdx=order.slice(0,step);
+ if(cur.hs.some((h,i)=>doneIdx.includes(i)&&inside(h,p.x,p.y))){msg.className='msg';msg.textContent='這個已經找過了';return}
+ miss++;$('cLives').textContent='失誤 '+miss+' 次';
+ const other=cur.hs.find((h,i)=>!doneIdx.includes(i)&&inside(h,p.x,p.y));
+ msg.className='msg bad';msg.textContent=other?`這是「${other.k}」，不是這條線索要找的`:'這裡沒有線索，再看仔細一點';
+ marks.insertAdjacentHTML('beforeend',`<circle class="tap" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10"/>`);
+ svgEl.classList.remove('shake');void svgEl.getBoundingClientRect();svgEl.classList.add('shake');
+}
+function finishCase(){
+ const s=miss===0?3:miss<=2?2:1,st=store.get('stars',{}),old=st[cur.id]||0;
+ if(s>old){st[cur.id]=s;store.set('stars',st)}
+ const earn=s*5;addCoins(earn);
+ $('cLbl').textContent=`${ROMAN[cur.no]} ${cur.n}・完成`;$('cQ').textContent='全部符號都找到了！';$('cLives').textContent='';
+ $('cSum').innerHTML=`<div class="sum"><h3>${'★'.repeat(s)}${'☆'.repeat(3-s)}　${cur.n}</h3><div>${cur.m}</div><div style="color:var(--dim);font-size:14px;margin-top:4px">失誤 ${miss} 次・獲得 ${earn} 金幣</div><div class="row"><button class="btn" id="again">再挑戰一次</button><button class="btn ghost" id="toList">換一張牌</button></div></div>`;
+ $('again').onclick=()=>play(cur);$('toList').onclick=caseList;
+}
+
+/* ---------- 占卜小館 ---------- */
+const FULL=[...MAJ.map((_,i)=>({m:i})),...SUITS.flatMap((_,s)=>RANKS.map((_,r)=>({s,r})))];
+const cName=c=>c.m!=null?MAJ[c.m][0]:SUITS[c.s].n+RANKS[c.r].n;
+const cKw=c=>c.m!=null?MAJ[c.m][1]:KW[SUITS[c.s].k][c.r];
+const cSrc=c=>c.m!=null?`cards/Major${String(c.m).padStart(2,'0')}.jpg`:artSrc(c);
+const cFace=(c,showKw)=>hasArt
+ ?`<div class="rc art" style="--c:${c.m!=null?'#7a5c12':SUITS[c.s].c}"><img src="${cSrc(c)}" alt="${cName(c)}"></div><div class="cap" style="--c:${c.m!=null?'var(--gold)':SUITS[c.s].c}"><b>${cName(c)}</b><i>${c.m!=null?'大牌 '+ROMAN[c.m]:SUITS[c.s].e+'元素'}</i>${showKw?`<span>${cKw(c)}</span>`:''}</div>`
+ :c.m!=null
+ ?`<div class="rc maj"><span class="num">${ROMAN[c.m]}</span><span class="nm">${MAJ[c.m][0]}</span>${showKw?`<span class="kw">${cKw(c)}</span>`:''}</div>`
+ :`<div class="rc" style="--c:${SUITS[c.s].c}"><span class="num">${RANKS[c.r].l}</span><svg><use href="#i-${SUITS[c.s].k}"/></svg><span class="nm">${cName(c)}</span>${showKw?`<span class="kw">${cKw(c)}</span>`:''}</div>`;
+const GUESTS=[
+ {n:'小雨',a:'大學生',col:'#c2577a',q:'暗戀社團的學長很久了，我該告白嗎？'},
+ {n:'阿哲',a:'工程師',col:'#3b7d9c',q:'新創公司開了更高的薪水，要不要跳槽？'},
+ {n:'林媽媽',a:'家庭主婦',col:'#9c6b3b',q:'兒子最近很叛逆，我該怎麼跟他相處？'},
+ {n:'美玲',a:'上班族',col:'#7a5cb0',q:'存了一筆錢，想開一家小咖啡店，時機對嗎？'},
+ {n:'老陳',a:'剛退休',col:'#4f7a4a',q:'退休後突然好空，接下來的生活要怎麼安排？'},
+ {n:'佳佳',a:'設計師',col:'#c2703b',q:'跟最好的朋友吵架了，還有機會和好嗎？'},
+ {n:'小凱',a:'大四生',col:'#3b5f9c',q:'要考研究所，還是直接出社會工作？'},
+ {n:'Sophie',a:'自由接案',col:'#a84d4d',q:'想從台南搬去台北發展，該不該搬？'},
+ {n:'阿嬤',a:'菜市場老闆',col:'#6b6b3b',q:'孫子說要接手攤位，我該放手讓他做嗎？'},
+ {n:'Leo',a:'樂團主唱',col:'#5b4d9c',q:'樂團有人想退出，我們還要繼續嗎？'}];
+const LV=[[0,'路邊小攤'],[150,'巷弄小館'],[400,'人氣占卜屋'],[800,'傳說占卜所']];
+const shopLv=()=>{const c=store.get('coins',0);let r=LV[0];LV.forEach(l=>{if(c>=l[0])r=l});const nx=LV.find(l=>l[0]>c);return{n:r[1],next:nx}};
+let day,rs;
+function readInit(){if(!day)newDay();renderShop();renderRead()}
+function newDay(){day={guests:shuffle(GUESTS.slice()).slice(0,5),i:0,res:[],earn:0};rs={phase:'arrive'}}
+function renderShop(){
+ const L=shopLv();$('shopName').textContent=L.n;
+ $('shopInfo').textContent=L.next?`再 ${L.next[0]-store.get('coins',0)} 金幣升級為「${L.next[1]}」`:'已是最高等級';
+ $('dayDots').innerHTML='今日客人 '+day.guests.map((_,i)=>`<span class="dot ${day.res[i]===true?'y':day.res[i]===false?'n':i===day.i?'c':''}"></span>`).join('');
+}
+function readText(k){return `過去的「${k[0]}」把你帶到這一步；現在的關鍵是「${k[1]}」；接下來可能走向「${k[2]}」。`}
+function makeOptions(cards){
+ const real=cards.map(cKw),pool=FULL.filter(c=>!cards.includes(c)).map(cKw);
+ const fakes=[];
+ while(fakes.length<2){
+  const k=real.slice(),n=fakes.length===0?1:2,idx=shuffle([0,1,2]).slice(0,n);
+  idx.forEach(i=>k[i]=pool[Math.floor(Math.random()*pool.length)]);
+  const t=readText(k);if(!fakes.some(f=>f.t===t))fakes.push({t,k,ok:false});
+ }
+ return shuffle([{t:readText(real),k:real,ok:true},...fakes]);
+}
+function renderRead(){
+ const box=$('readBody');
+ if(day.i>=day.guests.length){
+  const ok=day.res.filter(Boolean).length;
+  box.innerHTML=`<div class="box" style="max-width:none"><h2>打烊囉</h2><p>今天接待 ${day.guests.length} 位客人，解讀正確 ${ok} 位，賺到 ${day.earn} 金幣。</p><button class="btn" id="nextDay">開始新的一天</button></div>`;
+  $('nextDay').onclick=()=>{newDay();renderShop();renderRead()};return;
+ }
+ const g=day.guests[day.i];
+ let h=`<div class="guest"><div class="ava" style="background:${g.col}">${g.n[0]}</div><div><b>${g.n}</b><small>${g.a}</small><div class="bubble">${g.q}</div></div></div>`;
+ if(rs.phase==='arrive'){
+  h+=`<div class="spread">${['過去','現在','未來'].map(p=>`<div><div class="pos">${p}</div><div class="rc back2"></div></div>`).join('')}</div><button class="btn" id="draw" style="width:100%">洗牌，抽三張</button>`;
+  box.innerHTML=h;$('draw').onclick=()=>{rs={phase:'drawn',cards:shuffle(FULL.slice()).slice(0,3),hint:false};rs.opts=makeOptions(rs.cards);renderRead()};return;
+ }
+ const reveal=rs.hint||rs.phase==='done';
+ h+=`<div class="spread">${rs.cards.map((c,i)=>`<div><div class="pos">${['過去','現在','未來'][i]}</div>${cFace(c,reveal)}</div>`).join('')}</div>`;
+ if(rs.phase==='drawn'){
+  h+=`<div class="acts"><button class="btn ghost" id="hint" ${rs.hint?'disabled':''}>${rs.hint?'已顯示牌義（小費減半）':'看牌義提示（小費減半）'}</button></div><p style="margin:0 0 8px;color:var(--dim);font-size:14px">哪一個解讀最符合這三張牌？</p>`;
+ }
+ h+=`<div class="opts">${rs.opts.map((o,i)=>`<button class="opt ${rs.phase==='done'?(o.ok?'right':i===rs.pick?'wrong':''):''}" data-i="${i}" ${rs.phase==='done'?'disabled':''}>${o.t}</button>`).join('')}</div>`;
+ if(rs.phase==='done'){
+  const o=rs.opts[rs.pick];
+  const why=o.ok?'':rs.cards.map((c,i)=>o.k[i]!==cKw(c)?`<div>・${['過去','現在','未來'][i]}的<b>${cName(c)}</b>是「${cKw(c)}」，不是「${o.k[i]}」</div>`:'').join('');
+  h+=`<div class="fb">${o.ok?`<b>${g.n}：</b>「說得好準！謝謝你。」　獲得小費 <b>${rs.tip}</b> 金幣`:`<b>${g.n}：</b>「嗯……好像不太對？」${why}`}</div><button class="btn" id="nextG" style="width:100%">${day.i<day.guests.length-1?'下一位客人':'看今日結算'}</button>`;
+ }
+ box.innerHTML=h;
+ if(rs.phase==='drawn'){
+  $('hint').onclick=()=>{rs.hint=true;renderRead()};
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+ }else $('nextG').onclick=()=>{day.i++;rs={phase:'arrive'};renderShop();renderRead();window.scrollTo(0,0)};
+}
+function answer(i){
+ rs.pick=i;rs.phase='done';const ok=rs.opts[i].ok;
+ rs.tip=ok?(rs.hint?15:30):0;
+ day.res[day.i]=ok;day.earn+=rs.tip;if(rs.tip)addCoins(rs.tip);
+ store.set('served',store.get('served',0)+1);
+ renderShop();renderRead();
+}
+
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
