@@ -63,7 +63,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-home">
   <div class="wrap">
-    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-08 v5・可只抽大牌</p></div>
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-08 v6・三款桌布</p></div>
     <div class="tiles">
       <a class="tile feat" href="#draw">
         <svg viewBox="0 0 96 96" aria-hidden="true"><g stroke="#e2bc5c" stroke-width="2"><rect x="16" y="22" width="34" height="52" rx="4" fill="#1d2850" transform="rotate(-18 33 48)"/><rect x="30" y="18" width="34" height="52" rx="4" fill="#24315c" transform="rotate(-4 47 44)"/></g><rect x="46" y="24" width="34" height="52" rx="4" fill="#fbf6ea" stroke="#c8471b" stroke-width="2.5" transform="rotate(14 63 50) rotate(180 63 50)"/><path d="M63 40v20M56 47l7-7 7 7" fill="none" stroke="#c8471b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(14 63 50) rotate(180 63 50)"/></svg>
@@ -369,6 +369,24 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .lrow b .ori.r{background:rgba(239,122,99,.2);color:var(--bad)}
 .lrow b .ori.s{background:rgba(226,188,92,.2);color:var(--gold)}
 .lrow span{font-size:13px;color:var(--dim)}
+/* ---- 桌布主題：直放用 9:16 圖，橫放自動換 16:9 圖 ---- */
+.dtable.big[data-bg]{background-color:#06080f;background-position:center;background-size:cover;background-repeat:no-repeat}
+.dtable.big[data-bg] .dsym{display:none}
+.dtable.big[data-bg] .stage::before{border-top-color:rgba(226,188,92,.18)}
+.dtable.big[data-bg] .thint{text-shadow:0 1px 4px #000,0 0 10px #000}
+.dtable.big[data-bg="sun"]{background-image:url(bg/sun-p.jpg)}
+.dtable.big[data-bg="dragon"]{background-image:url(bg/dragon-p.jpg)}
+.dtable.big[data-bg="zodiac"]{background-image:url(bg/zodiac-p.jpg)}
+@media (orientation:landscape){
+ .dtable.big[data-bg="sun"]{background-image:url(bg/sun-l.jpg)}
+ .dtable.big[data-bg="dragon"]{background-image:url(bg/dragon-l.jpg)}
+ .dtable.big[data-bg="zodiac"]{background-image:url(bg/zodiac-l.jpg)}
+}
+.bgpick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bgpick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 5px 6px;border-radius:12px;border:1px solid rgba(226,188,92,.3);background:var(--felt);color:var(--dim);font-size:13px;cursor:pointer;min-height:44px}
+.bgpick button i{display:block;width:100%;aspect-ratio:9/12;border-radius:8px;background:#1a2546 center/cover no-repeat}
+.bgpick button.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.bgpick button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* ---- 手機橫放：桌布在左邊佔滿高度，洗牌按鈕與設定在右欄 ---- */
 @media (orientation:landscape) and (max-height:520px){
  #v-draw .dwrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:10px;align-items:start;padding:4px max(8px,env(safe-area-inset-right)) 40px max(8px,env(safe-area-inset-left))}
@@ -402,6 +420,8 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
     </div>
     <div class="dctl mini" id="methods"></div>
     <div class="slog" id="sLog" aria-live="polite"></div>
+    <h3 class="sh">桌布</h3>
+    <div class="bgpick" id="bgPick" role="radiogroup" aria-label="桌布"><button role="radio" data-bg="sun"><i style="background-image:url(bg/sun-t.jpg)"></i>日月</button><button role="radio" data-bg="dragon"><i style="background-image:url(bg/dragon-t.jpg)"></i>龍</button><button role="radio" data-bg="zodiac"><i style="background-image:url(bg/zodiac-t.jpg)"></i>星座</button><button role="radio" data-bg="classic"><i style="background:radial-gradient(ellipse at 50% 40%,#2c3d6e,#111a33)"></i>經典</button></div>
     <div class="mode" id="mode" role="radiogroup" aria-label="正逆位設定"><button role="radio" data-up="0">正逆位都用<small>洗牌會產生逆位</small></button><button role="radio" data-up="1">只用正位<small>所有牌都正著抽出</small></button></div>
     <div class="opts2">
       <label class="tog" id="turnLbl"><input type="checkbox" id="optTurn" checked> 鴿尾式把一半轉向</label>
@@ -776,7 +796,7 @@ function drawInit(){
   $('nPre').innerHTML=[[1,'1'],[3,'3'],[5,'5'],[10,'10'],[78,'不限']].map(([n,l])=>`<button data-n="${n}">${l}</button>`).join('');
   renderTray();
  }
- setMode(upOnly);setScope();
+ setMode(upOnly);setScope();setBg(store.get('bg','sun'));
 }
 function setMode(u){
  upOnly=u;store.set('upOnly',u);
@@ -1034,6 +1054,13 @@ $('backAll').onclick=async()=>{
  $('sLog').textContent='手上的牌已放回牌堆底（照你轉好的方向），可以再洗一次。';
  setBusy(false);
 };
+function setBg(k){
+ if(!['sun','dragon','zodiac','classic'].includes(k))k='sun';
+ store.set('bg',k);
+ if(k==='classic')$('dtable').removeAttribute('data-bg');else $('dtable').dataset.bg=k;
+ [...$('bgPick').children].forEach(b=>{const on=b.dataset.bg===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+}
+$('bgPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setBg(b.dataset.bg)});
 $('scope').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||busy)return;const m=b.dataset.maj==='1';if(m===majOnly)return;
  majOnly=m;store.set('majOnly',m);setScope();
