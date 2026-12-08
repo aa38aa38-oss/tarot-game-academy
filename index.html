@@ -801,11 +801,18 @@ function dMeter(){
 const LAND=()=>matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
 const RBS=()=>LAND()?{cw:44,ch:72,y0:30,arc:12}:{cw:58,ch:96,y0:40,arc:22};
 let rib=[];
-function layout(){
- const W=$('rwrap').clientWidth||320,n=dk.length,R=RBS(),cw=R.cw,pad=16;
- const step=n>1?Math.min(30,(W-cw-pad*2)/(n-1)):0;
- const tot=pad*2+cw+step*Math.max(0,n-1),off=tot<W?(W-tot)/2:0;
- return {W,step,tot:Math.max(tot,W),pos:dk.map((c,k)=>{const t=n>1?k/(n-1):.5;return {x:off+pad+k*step,y:R.y0+R.arc*(2*t-1)**2,a:(t-.5)*16}})};
+/* 牌陣寬度用桌布本身量（牌陣隱藏時量不到寬度），左右只留一點邊，整排鋪滿 */
+function layoutN(n){
+ const W=$('stage').clientWidth||$('dtable').clientWidth||360,R=RBS(),cw=R.cw,pad=6;
+ const step=n>1?Math.min(cw+4,(W-cw-pad*2)/(n-1)):0;
+ const tot=cw+step*Math.max(0,n-1),off=(W-tot)/2;
+ return {W,step,tot:W,pos:Array.from({length:n},(_,k)=>{const t=n>1?k/(n-1):.5;return {x:off+k*step,y:R.y0+R.arc*(2*t-1)**2,a:(t-.5)*16}})};
+}
+function layout(){return layoutN(dk.length)}
+/* 抽走一張後，剩下的牌重新鋪滿，不留空隙 */
+function relayout(){
+ const els=ribEls(),L=layoutN(els.length);
+ els.forEach((el,k)=>{const p=L.pos[k];el.style.transition='left .28s ease,top .28s ease,transform .28s ease,translate .1s';el.style.left=p.x.toFixed(1)+'px';el.style.top=p.y.toFixed(1)+'px';el.style.transform=`rotate(${p.a.toFixed(1)}deg)`});
 }
 function renderRibbon(sweep){
  const L=layout(),rb=$('ribbon');rb.style.width=L.tot+'px';
@@ -917,7 +924,7 @@ function pull(el,at){
  el.style.pointerEvents='none';
  if(at){const R=dtable.getBoundingClientRect(),{w,h}=fsz();moveTo(d,at.x-R.left-w/2,at.y-R.top-h/2);el.remove()}
  else{autoSpot(d,k);const fin=()=>el.remove();if(RM())fin();else el.animate([{translate:el.style.translate||'0 0',opacity:1},{translate:'0 -170px',opacity:0}],{duration:260,easing:'ease-in',fill:'forwards'}).finished.then(fin).catch(fin)}
- addSlot(k);dMeter();return k;
+ addSlot(k);dMeter();if(spread)relayout();return k;
 }
 /* ---- 桌上的牌：自由拖曳、點一下翻開、翻開後可轉向 ---- */
 const oriOf=r=>{const a=((r%360)+360)%360;return a<=45||a>=315?['正位','']:a>=135&&a<=225?['逆位','r']:['橫放','s']};
