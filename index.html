@@ -256,6 +256,12 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 
 <!-- ================= 抽牌台 ================= -->
 <style>
+.mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--felt);border:1px solid rgba(226,188,92,.3)}
+.mode button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--dim);font:700 15px "Noto Serif TC",serif;cursor:pointer}
+.mode button small{display:block;font:400 12px "Noto Sans TC",sans-serif;margin-top:1px}
+.mode button.on{background:var(--gold);color:#1a1606}
+.mode button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tog.off{opacity:.4}
 .dtable{position:relative;margin-top:12px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse 90% 70% at 50% 45%,#2a3d6b 0,#1a2546 55%,#111a33 100%);box-shadow:inset 0 0 0 2px rgba(226,188,92,.45),inset 0 0 0 7px rgba(17,26,51,.9),inset 0 0 0 8px rgba(226,188,92,.2),inset 0 0 50px rgba(0,0,0,.55)}
 .dsym{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .dhead{position:relative;display:flex;flex-wrap:wrap;gap:6px;padding:14px 14px 0}
@@ -327,7 +333,8 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-draw">
   <div class="wrap" style="padding-bottom:60px">
-    <div class="intro"><h2 style="font-size:26px">抽牌台</h2><p>選一種洗法洗牌，牌會像荷官一樣在桌上攤開。點一張牌，或把牌往上滑出來，就抽到你的手上。</p></div>
+    <div class="intro"><h2 style="font-size:26px">抽牌台</h2><p>先選要不要用逆位，再選一種洗法洗牌，牌會像荷官一樣在桌上攤開。點一張牌，或把牌往上滑出來，就抽到你的手上。</p></div>
+    <div class="mode" id="mode" role="radiogroup" aria-label="正逆位設定"><button role="radio" data-up="0">正逆位都用<small>洗牌會產生逆位</small></button><button role="radio" data-up="1">只用正位<small>所有牌都正著抽出</small></button></div>
     <div class="dtable" id="dtable">
       <svg class="dsym" id="dsym" viewBox="0 0 400 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <div class="dhead"><span class="dchip">牌堆 <b id="mLeft">78</b> 張</span><span class="dchip">打亂 <b id="mMix">0%</b></span><span class="dchip">逆位 <b id="mRev">0</b> 張</span><span class="dchip got">已抽 <b id="mGot">0/3</b></span></div>
@@ -340,8 +347,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
     <div class="dctl" id="methods"></div>
     <div class="slog" id="sLog" aria-live="polite"></div>
     <div class="opts2">
-      <label class="tog"><input type="checkbox" id="optTurn" checked> 鴿尾式把一半轉向</label>
-      <label class="tog"><input type="checkbox" id="optRev" checked> 看正逆位</label>
+      <label class="tog" id="turnLbl"><input type="checkbox" id="optTurn" checked> 鴿尾式把一半轉向</label>
     </div>
     <h3 class="sh">要抽幾張</h3>
     <div class="cnt"><button class="btn ghost" id="nMinus" aria-label="少一張">−</button><input type="number" id="nDraw" min="1" max="78" value="3" inputmode="numeric" aria-label="抽牌張數"><button class="btn ghost" id="nPlus" aria-label="多一張">＋</button><div class="pre" id="nPre"></div></div>
@@ -668,14 +674,15 @@ const fyShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 動畫保險：時間到就直接跳到結尾，避免背景分頁暫停動畫時按鈕一直鎖住 */
 const guard=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]).then(()=>{try{$('dtable').getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(_){}})}catch(_){}});
-let dk=null,drawn=[],sLog=[],busy=false,spread=false;
+let dk=null,drawn=[],sLog=[],busy=false,spread=false,upOnly=!!store.get('upOnly',false);
+const canTurn=()=>!upOnly&&$('optTurn').checked;
 const freshDeck=()=>FULL.map((_,i)=>({i,rv:false}));
 const METHODS=[
- {k:'wash',n:'抹牌',s:'正逆都會亂',d:'牌攤在桌上雙手畫圈混合，位置和正逆都會亂掉',f:d=>fyShuffle(d).map(c=>({i:c.i,rv:rnd(2)===1}))},
+ {k:'wash',n:'抹牌',s:'正逆都會亂',d:'牌攤在桌上雙手畫圈混合，位置和正逆都會亂掉',f:d=>fyShuffle(d).map(c=>({i:c.i,rv:!upOnly&&rnd(2)===1}))},
  {k:'riffle',n:'鴿尾式',s:'可轉向半疊',d:'切成兩半交錯落下',f:d=>{
    const c=Math.max(1,Math.min(d.length-1,Math.round(d.length/2)+rnd(9)-4));
    let L=d.slice(0,c),R=d.slice(c);
-   if($('optTurn').checked)R=R.reverse().map(x=>({i:x.i,rv:!x.rv}));
+   if(canTurn())R=R.reverse().map(x=>({i:x.i,rv:!x.rv}));
    const out=[];
    while(L.length||R.length){const src=rnd(L.length+R.length)<L.length?L:R;out.push(...src.splice(0,1+rnd(3)))}
    return out}},
@@ -708,13 +715,20 @@ function drawInit(){
   $('nPre').innerHTML=[[1,'1'],[3,'3'],[5,'5'],[10,'10'],[78,'不限']].map(([n,l])=>`<button data-n="${n}">${l}</button>`).join('');
   renderTray();
  }
+ setMode(upOnly);
+}
+function setMode(u){
+ upOnly=u;store.set('upOnly',u);
+ if(u&&dk)dk.forEach(c=>c.rv=false);
+ [...$('mode').children].forEach(b=>{const on=(b.dataset.up==='1')===u;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+ $('optTurn').disabled=u;$('turnLbl').classList.toggle('off',u);
  dMeter();
 }
 const lim=()=>Math.max(1,Math.min(78,Math.round(+$('nDraw').value)||1));
 const full=()=>drawn.length>=lim();
 function dMeter(){
  const n=dk.length,mixed=n>1?dk.slice(1).filter((c,k)=>c.i!==dk[k].i+1).length/(n-1):0,rv=dk.filter(c=>c.rv).length;
- $('mLeft').textContent=n;$('mMix').textContent=Math.round(mixed*100)+'%';$('mRev').textContent=rv;
+ $('mLeft').textContent=n;$('mMix').textContent=Math.round(mixed*100)+'%';$('mRev').textContent=upOnly?'不用':rv;
  $('mGot').textContent=drawn.length+'/'+(lim()>=78?'不限':lim());
  $('pile').classList.toggle('empty',!n);
  [...$('nPre').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===lim()));
@@ -754,7 +768,7 @@ function gather(){
 function pileAnim(k){
  const els=[...$('pile').children];
  if(RM()||!els[0].animate)return Promise.resolve();
- const base=i=>`translate(${i*-1.2}px,${i*-1.6}px)`,turn=$('optTurn').checked;
+ const base=i=>`translate(${i*-1.2}px,${i*-1.6}px)`,turn=canTurn();
  return Promise.all(els.map((el,i)=>{
   let f;
   if(k==='wash'){const x=rnd(160)-80,y=rnd(60)-30,a=rnd(400)-200;f=[{transform:base(i)},{transform:`translate(${x}px,${y}px) rotate(${a}deg)`,offset:.35},{transform:`translate(${-x*.6}px,${-y}px) rotate(${a+180}deg)`,offset:.7},{transform:base(i)}]}
@@ -774,7 +788,7 @@ $('methods').addEventListener('click',async e=>{
  await guard(gather(),1500);
  if(m.f){
   dk=m.f(dk);
-  sLog=m.k==='reset'?[]:[...sLog,m.n+(m.k==='riffle'&&$('optTurn').checked?'（轉向）':'')].slice(-8);
+  sLog=m.k==='reset'?[]:[...sLog,m.n+(m.k==='riffle'&&canTurn()?'（轉向）':'')].slice(-8);
   $('sLog').textContent=m.k==='reset'?'換了一副新牌：順序整齊、全部正位。':`${m.d}。洗牌紀錄：${sLog.join(' → ')}`;
   await guard(pileAnim(m.k),2200);
  }
@@ -804,7 +818,7 @@ $('ribbon').addEventListener('pointercancel',e=>endDrag(e,true));
 function pull(el){
  const c=rib[+el.dataset.k],at=dk.indexOf(c);if(at<0||full())return;
  dk.splice(at,1);
- const d={i:c.i,rv:$('optRev').checked&&c.rv,open:false};d.rot=d.rv?180:0;drawn.push(d);
+ const d={i:c.i,rv:!upOnly&&c.rv,open:false};d.rot=d.rv?180:0;drawn.push(d);
  store.set('draws',store.get('draws',0)+1);
  el.style.pointerEvents='none';
  const fin=()=>el.remove();
@@ -868,10 +882,11 @@ $('flipAll').onclick=()=>drawn.forEach((_,k)=>setTimeout(()=>openSlot(k),k*90));
 $('backAll').onclick=async()=>{
  if(busy||!drawn.length)return;
  setBusy(true);await guard(gather(),1500);
- dk.push(...drawn.map(d=>({i:d.i,rv:oriOf(d.rot)[0]==='逆位'})));drawn=[];renderTray();
+ dk.push(...drawn.map(d=>({i:d.i,rv:!upOnly&&oriOf(d.rot)[0]==='逆位'})));drawn=[];renderTray();
  $('sLog').textContent='手上的牌已放回牌堆底（照你轉好的方向），可以再洗一次。';
  setBusy(false);
 };
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const u=b.dataset.up==='1';if(u===upOnly)return;setMode(u);$('sLog').textContent=u?'已切換成只用正位：牌堆裡的牌全部轉正，洗牌也不會再出現逆位。':'已切換成正逆位都用：抹牌和鴿尾式轉向會產生逆位。'});
 const setN=n=>{$('nDraw').value=Math.max(1,Math.min(78,n));dMeter()};
 $('nMinus').onclick=()=>setN(lim()-1);$('nPlus').onclick=()=>setN(lim()+1);
 $('nDraw').addEventListener('change',()=>setN(lim()));
