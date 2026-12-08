@@ -63,7 +63,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-home">
   <div class="wrap">
-    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-08 v4・牌陣鋪滿</p></div>
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-08 v5・可只抽大牌</p></div>
     <div class="tiles">
       <a class="tile feat" href="#draw">
         <svg viewBox="0 0 96 96" aria-hidden="true"><g stroke="#e2bc5c" stroke-width="2"><rect x="16" y="22" width="34" height="52" rx="4" fill="#1d2850" transform="rotate(-18 33 48)"/><rect x="30" y="18" width="34" height="52" rx="4" fill="#24315c" transform="rotate(-4 47 44)"/></g><rect x="46" y="24" width="34" height="52" rx="4" fill="#fbf6ea" stroke="#c8471b" stroke-width="2.5" transform="rotate(14 63 50) rotate(180 63 50)"/><path d="M63 40v20M56 47l7-7 7 7" fill="none" stroke="#c8471b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(14 63 50) rotate(180 63 50)"/></svg>
@@ -332,7 +332,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .shake{animation:nudge .3s}
 /* ---- 大桌布：佔滿手機畫面，抽出的牌可放在任何位置 ---- */
 #v-draw .dwrap{padding:6px 8px 60px;max-width:900px}
-.dtable.big{margin-top:0;height:calc(100dvh - 196px);min-height:470px;touch-action:none;user-select:none;-webkit-user-select:none}
+.dtable.big{isolation:isolate;margin-top:0;height:calc(100dvh - 196px);min-height:470px;touch-action:none;user-select:none;-webkit-user-select:none}
 .dtable.big .dsym{inset:auto 0 150px;height:auto;top:30px;width:100%}
 .dtable.big .dhead{position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none}
 .dtable.big .stage{position:absolute;left:0;right:0;bottom:4px;height:168px;z-index:2}
@@ -406,6 +406,8 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
     <div class="opts2">
       <label class="tog" id="turnLbl"><input type="checkbox" id="optTurn" checked> 鴿尾式把一半轉向</label>
     </div>
+    <h3 class="sh">用哪些牌</h3>
+    <div class="mode" id="scope" role="radiogroup" aria-label="牌組範圍" style="margin-top:0"><button role="radio" data-maj="0">全部 78 張<small>大牌加小牌</small></button><button role="radio" data-maj="1">只抽大牌<small>22 張大阿爾克那</small></button></div>
     <h3 class="sh">要抽幾張</h3>
     <div class="cnt"><button class="btn ghost" id="nMinus" aria-label="少一張">−</button><input type="number" id="nDraw" min="1" max="78" value="78" inputmode="numeric" aria-label="抽牌張數"><button class="btn ghost" id="nPlus" aria-label="多一張">＋</button><div class="pre" id="nPre"></div></div>
     <div class="trayh"><h3 id="trayT">你的牌</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="tidy">排整齊</button><button class="btn ghost" id="flipAll">全部翻開</button><button class="btn ghost" id="backAll">收回牌堆</button></div></div>
@@ -733,7 +735,9 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const guard=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]).then(()=>{try{$('dtable').getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(_){}})}catch(_){}});
 let dk=null,drawn=[],sLog=[],busy=false,spread=false,upOnly=!!store.get('upOnly',true);
 const canTurn=()=>!upOnly&&$('optTurn').checked;
-const freshDeck=()=>FULL.map((_,i)=>({i,rv:false}));
+let majOnly=!!store.get('majOnly',false);
+const freshDeck=()=>FULL.map((_,i)=>({i,rv:false})).filter(c=>!majOnly||FULL[c.i].m!=null);
+function setScope(){[...$('scope').children].forEach(b=>{const on=(b.dataset.maj==='1')===majOnly;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
 const METHODS=[
  {k:'wash',n:'抹牌',s:'正逆都會亂',d:'牌攤在桌上雙手畫圈混合，位置和正逆都會亂掉',f:d=>fyShuffle(d).map(c=>({i:c.i,rv:!upOnly&&rnd(2)===1}))},
  {k:'riffle',n:'鴿尾式',s:'可轉向半疊',d:'切成兩半交錯落下',f:d=>{
@@ -772,7 +776,7 @@ function drawInit(){
   $('nPre').innerHTML=[[1,'1'],[3,'3'],[5,'5'],[10,'10'],[78,'不限']].map(([n,l])=>`<button data-n="${n}">${l}</button>`).join('');
   renderTray();
  }
- setMode(upOnly);
+ setMode(upOnly);setScope();
 }
 function setMode(u){
  upOnly=u;store.set('upOnly',u);
@@ -1030,6 +1034,14 @@ $('backAll').onclick=async()=>{
  $('sLog').textContent='手上的牌已放回牌堆底（照你轉好的方向），可以再洗一次。';
  setBusy(false);
 };
+$('scope').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||busy)return;const m=b.dataset.maj==='1';if(m===majOnly)return;
+ majOnly=m;store.set('majOnly',m);setScope();
+ setBusy(true);await guard(gather(),1500);
+ dk=freshDeck();if(upOnly)dk.forEach(c=>c.rv=false);drawn=[];renderTray();sLog=[];
+ $('sLog').textContent=m?'換成只有 22 張大牌的牌組（全新順序），先洗牌再抽。':'換回完整的 78 張牌組（全新順序），先洗牌再抽。';
+ setBusy(false);
+});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const u=b.dataset.up==='1';if(u===upOnly)return;setMode(u);$('sLog').textContent=u?'已切換成只用正位：牌堆裡的牌全部轉正，洗牌也不會再出現逆位。':'已切換成正逆位都用：抹牌和鴿尾式轉向會產生逆位。'});
 const setN=n=>{$('nDraw').value=Math.max(1,Math.min(78,n));dMeter()};
 $('nMinus').onclick=()=>setN(lim()-1);$('nPlus').onclick=()=>setN(lim()+1);
