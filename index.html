@@ -923,7 +923,7 @@ function pull(el,at){
 const oriOf=r=>{const a=((r%360)+360)%360;return a<=45||a>=315?['正位','']:a>=135&&a<=225?['逆位','r']:['橫放','s']};
 function cardHTML(d,k){
  const c=FULL[d.i],col=c.m!=null?'#b08a2a':SUITS[c.s].c;
- return `<div class="fw${d.open?' open':''}" data-k="${k}" role="button" tabindex="0" aria-label="第 ${k+1} 張，蓋著，點一下翻開"><span class="fno">${k+1}</span><div class="fr" style="--rot:${d.rot}deg"><div class="dcard" style="--c:${col}"><div class="in"><div class="bk"></div><div class="fc">${hasArt?`<img src="${cSrc(c)}" alt="" draggable="false">`:`<span>${cName(c)}</span>`}</div></div></div></div>
+ return `<div class="fw${d.open?' open':''}" data-k="${k}" role="button" tabindex="0" aria-label="第 ${k+1} 張，蓋著，點一下翻開"><div class="fr" style="--rot:${d.rot}deg"><div class="dcard" style="--c:${col}"><div class="in"><div class="bk"></div><div class="fc">${hasArt?`<img src="${cSrc(c)}" alt="" draggable="false">`:`<span>${cName(c)}</span>`}</div></div></div></div>
  <div class="ftools"><button class="tl" data-r="-90" aria-label="逆時針轉 90 度">↺</button><button class="tl knob" aria-label="按住拖曳旋轉">⟳ 拖曳轉</button><button class="tl" data-r="90" aria-label="順時針轉 90 度">↻</button></div></div>`;
 }
 function rowHTML(d,k){
@@ -932,7 +932,7 @@ function rowHTML(d,k){
  :`<div class="lrow" data-k="${k}" tabindex="0"><span class="n">${k+1}</span><b>還蓋著</b><span>在桌上點這張牌就會翻開</span></div>`;
 }
 function renderList(){$('tray').innerHTML=drawn.length?drawn.map(rowHTML).join(''):'<div class="empty">從桌布下方的牌陣點一張牌，或把牌往上拖到桌上任何位置</div>'}
-function showInfo(k){
+function showInfo(k){return;/* 桌上不顯示牌義說明 */
  const d=drawn[k],c=FULL[d.i],[t,cl]=oriOf(d.rot);
  dToast.innerHTML=`<b>${k+1}. ${cName(c)}</b><span class="ori ${cl}">${t}</span><div style="margin-top:3px">${cKw(c)}</div>${cl==='r'?'<div style="color:var(--dim);font-size:13px;margin-top:2px">逆位：這股能量受阻、過頭，或轉向內在。</div>':''}`;
  dToast.classList.add('on');clearTimeout(dToast._t);dToast._t=setTimeout(()=>dToast.classList.remove('on'),5000);
@@ -951,8 +951,11 @@ function addSlot(k){
 }
 function select(k){
  field.querySelectorAll('.fw.sel').forEach(x=>x.classList.remove('sel'));selK=k;
- if(k<0)return;const el=field.querySelector(`.fw[data-k="${k}"]`);if(el){el.classList.add('sel');drawn[k].z=++dz;el.style.zIndex=dz}
+ clearTimeout(select._t);if(k<0)return;const el=field.querySelector(`.fw[data-k="${k}"]`);if(el){el.classList.add('sel');drawn[k].z=++dz;el.style.zIndex=dz}
+ armHide();
 }
+/* 轉向按鈕出現一陣子就收起來；正在操作時會重新計時 */
+function armHide(){clearTimeout(select._t);select._t=setTimeout(()=>{if(spin)return armHide();select(-1)},3000)}
 const openSlot=k=>{const d=drawn[k];if(d.open)return;d.open=true;field.querySelector(`.fw[data-k="${k}"]`).classList.add('open');updSlot(k)};
 function startFdrag(k,e,fromRibbon){
  const d=drawn[k],el=field.querySelector(`.fw[data-k="${k}"]`);if(!el)return;
@@ -984,7 +987,7 @@ dtable.addEventListener('pointerdown',e=>{if(!e.target.closest('.fw')&&!e.target
 dToast.addEventListener('click',()=>dToast.classList.remove('on'));
 field.addEventListener('click',e=>{
  const r=e.target.closest('.tl[data-r]');if(!r)return;
- const k=+r.closest('.fw').dataset.k,d=drawn[k];d.rot=Math.round(d.rot/90)*90+(+r.dataset.r);updSlot(k);showInfo(k);
+ const k=+r.closest('.fw').dataset.k,d=drawn[k];d.rot=Math.round(d.rot/90)*90+(+r.dataset.r);updSlot(k);armHide();
 });
 field.addEventListener('keydown',e=>{const el=e.target.closest('.fw');if(!el||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const k=+el.dataset.k;openSlot(k);select(k);showInfo(k)});
 $('tray').addEventListener('click',e=>{const r=e.target.closest('.lrow');if(!r)return;const k=+r.dataset.k;select(k);if(drawn[k].open)showInfo(k);dtable.scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'})});
@@ -1007,7 +1010,7 @@ field.addEventListener('pointermove',e=>{
 const endSpin=e=>{
  if(!spin||e.pointerId!==spin.id)return;const d=drawn[spin.k],near=Math.round(d.rot/90)*90;
  if(Math.abs(d.rot-near)<8)d.rot=near;
- d.rot=Math.round(d.rot);spin.w.classList.remove('live');updSlot(spin.k);showInfo(spin.k);spin=null;
+ d.rot=Math.round(d.rot);spin.w.classList.remove('live');updSlot(spin.k);spin=null;armHide();
 };
 field.addEventListener('pointerup',endSpin);field.addEventListener('pointercancel',endSpin);
 $('tidy').onclick=()=>{drawn.forEach((d,k)=>{autoSpot(d,k);placeEl(k)})};
