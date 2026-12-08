@@ -45,8 +45,14 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .bar a[hidden]{display:none}
 .bar .ttl{font:700 17px "Noto Serif TC",serif;flex:1}
 .bar .coins{font-size:14px;color:var(--gold);white-space:nowrap}
+.bar .coins[hidden],.bar .ttl[hidden],.bar .dhead[hidden]{display:none}
+.bar .dhead{display:flex;flex:1;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0}
+.bar .dhead>:first-child{margin-left:auto}
+.bar .dhead::-webkit-scrollbar{display:none}
+.bar .dchip{font-size:12px;padding:2px 7px;flex:none;color:var(--dim);background:rgba(10,15,30,.55);border:1px solid rgba(226,188,92,.25);border-radius:20px;white-space:nowrap}
+.bar .dchip b{color:var(--ink)}.bar .dchip.got b{color:var(--gold)}
 </style>
-<nav class="bar"><div class="wrap"><a href="#home" id="back" hidden>← 大廳</a><span class="ttl" id="barT">塔羅遊戲學院</span><span class="coins" id="barC"></span></div></nav>
+<nav class="bar"><div class="wrap"><a href="#home" id="back" hidden>← 大廳</a><span class="ttl" id="barT">塔羅遊戲學院</span><div class="dhead" id="dHead" hidden><span class="dchip">牌堆 <b id="mLeft">78</b></span><span class="dchip">打亂 <b id="mMix">0%</b></span><span class="dchip">逆位 <b id="mRev">0</b></span><span class="dchip got">已抽 <b id="mGot">0/3</b></span></div><span class="coins" id="barC"></span></div></nav>
 
 <!-- ================= 大廳 ================= -->
 <style>
@@ -63,11 +69,11 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-home">
   <div class="wrap">
-    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-08 v6・三款桌布</p></div>
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-08 v7・占卜室</p></div>
     <div class="tiles">
       <a class="tile feat" href="#draw">
         <svg viewBox="0 0 96 96" aria-hidden="true"><g stroke="#e2bc5c" stroke-width="2"><rect x="16" y="22" width="34" height="52" rx="4" fill="#1d2850" transform="rotate(-18 33 48)"/><rect x="30" y="18" width="34" height="52" rx="4" fill="#24315c" transform="rotate(-4 47 44)"/></g><rect x="46" y="24" width="34" height="52" rx="4" fill="#fbf6ea" stroke="#c8471b" stroke-width="2.5" transform="rotate(14 63 50) rotate(180 63 50)"/><path d="M63 40v20M56 47l7-7 7 7" fill="none" stroke="#c8471b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="rotate(14 63 50) rotate(180 63 50)"/></svg>
-        <div><h2>抽牌台</h2><p>自己洗牌，在大桌布上把牌拖到任何位置，點一下翻開，還能隨意轉向。</p><div class="prog" id="pDraw"></div></div>
+        <div><h2>占卜室</h2><p>自己洗牌，在大桌布上把牌拖到任何位置，點一下翻開，還能隨意轉向。</p><div class="prog" id="pDraw"></div></div>
       </a>
       <a class="tile" href="#memory">
         <svg viewBox="0 0 96 96" aria-hidden="true"><rect x="14" y="18" width="38" height="56" rx="5" fill="#fbf6ea" stroke="#c8471b" stroke-width="3" transform="rotate(-10 33 46)"/><rect x="44" y="20" width="38" height="56" rx="5" fill="#fbf6ea" stroke="#23679f" stroke-width="3" transform="rotate(8 63 48)"/><text x="30" y="56" font-size="22" font-weight="900" fill="#c8471b" font-family="serif" transform="rotate(-10 33 46)">5</text><text x="58" y="58" font-size="22" font-weight="900" fill="#23679f" font-family="serif" transform="rotate(8 63 48)">5</text></svg>
@@ -409,7 +415,6 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
   <div class="wrap dwrap">
     <div class="dtable big" id="dtable">
       <svg class="dsym" id="dsym" viewBox="0 0 400 290" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-      <div class="dhead"><span class="dchip">牌堆 <b id="mLeft">78</b> 張</span><span class="dchip">打亂 <b id="mMix">0%</b></span><span class="dchip">逆位 <b id="mRev">0</b> 張</span><span class="dchip got">已抽 <b id="mGot">0/3</b></span></div>
       <div class="stage" id="stage">
         <div class="pile" id="pile"></div>
         <div class="rwrap" id="rwrap" hidden><div class="ribbon" id="ribbon"></div></div>
@@ -453,11 +458,12 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()
 const store={get(k,d){try{const v=localStorage.getItem('tga.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tga.'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- 路由 ---------- */
-const TITLES={home:'塔羅遊戲學院',memory:'記憶配對',symbols:'符號偵探',reading:'占卜小館',draw:'抽牌台'};
+const TITLES={home:'塔羅遊戲學院',memory:'記憶配對',symbols:'符號偵探',reading:'占卜小館',draw:'占卜室'};
 function route(){
  let v=location.hash.slice(1);if(!TITLES[v])v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  $('back').hidden=v==='home';$('barT').textContent=TITLES[v];
+ const dr=v==='draw';$('barT').hidden=dr;$('barC').hidden=dr;$('dHead').hidden=!dr;
  if(v==='home')home();
  if(v==='memory'&&!deck)deal();
  if(v==='symbols')caseList();
@@ -796,7 +802,7 @@ function drawInit(){
   $('nPre').innerHTML=[[1,'1'],[3,'3'],[5,'5'],[10,'10'],[78,'不限']].map(([n,l])=>`<button data-n="${n}">${l}</button>`).join('');
   renderTray();
  }
- setMode(upOnly);setScope();setBg(store.get('bg','sun'));
+ setMode(upOnly);setScope();setBg(store.get('bg2','dragon'));
 }
 function setMode(u){
  upOnly=u;store.set('upOnly',u);
@@ -1055,8 +1061,8 @@ $('backAll').onclick=async()=>{
  setBusy(false);
 };
 function setBg(k){
- if(!['sun','dragon','zodiac','classic'].includes(k))k='sun';
- store.set('bg',k);
+ if(!['sun','dragon','zodiac','classic'].includes(k))k='dragon';
+ store.set('bg2',k);
  if(k==='classic')$('dtable').removeAttribute('data-bg');else $('dtable').dataset.bg=k;
  [...$('bgPick').children].forEach(b=>{const on=b.dataset.bg===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
 }
