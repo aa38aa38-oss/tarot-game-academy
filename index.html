@@ -70,7 +70,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-home">
   <div class="wrap">
-    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-08 v8・新圖示</p></div>
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-09 v9・八款牌背</p></div>
     <div class="tiles">
       <a class="tile feat" href="#draw">
         <img class="ticon" src="icons/draw.jpg" alt="" width="96" height="96">
@@ -394,6 +394,15 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .bgpick button i{display:block;width:100%;aspect-ratio:9/12;border-radius:8px;background:#1a2546 center/cover no-repeat}
 .bgpick button.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .bgpick button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* ---- 牌背主題：選了圖片牌背時，所有遊戲裡的牌背都換成這張圖 ---- */
+html[data-cb] .back,html[data-cb] .db,html[data-cb] .rb,html[data-cb] .dcard .bk,html[data-cb] .rc.back2{background:var(--cbimg) center/cover no-repeat,#111;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.45)}
+html[data-cb] .back::after,html[data-cb] .db::after,html[data-cb] .rb::after,html[data-cb] .dcard .bk::after{display:none}
+.cbpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cbpick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 4px 6px;border-radius:12px;border:1px solid rgba(226,188,92,.3);background:var(--felt);color:var(--dim);font-size:12px;line-height:1.2;cursor:pointer;min-height:44px}
+.cbpick button i{display:block;width:100%;aspect-ratio:96/150;border-radius:6px;background:#1a2546 center/cover no-repeat}
+.cbpick button.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.cbpick button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (orientation:landscape) and (max-height:520px){.cbpick{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* ---- 手機橫放：桌布在左邊佔滿高度，洗牌按鈕與設定在右欄 ---- */
 @media (orientation:landscape) and (max-height:520px){
  #v-draw .dwrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:10px;align-items:start;padding:4px max(8px,env(safe-area-inset-right)) 40px max(8px,env(safe-area-inset-left))}
@@ -428,6 +437,8 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
     <div class="slog" id="sLog" aria-live="polite"></div>
     <h3 class="sh">桌布</h3>
     <div class="bgpick" id="bgPick" role="radiogroup" aria-label="桌布"><button role="radio" data-bg="sun"><i style="background-image:url(bg/sun-t.jpg)"></i>日月</button><button role="radio" data-bg="dragon"><i style="background-image:url(bg/dragon-t.jpg)"></i>龍</button><button role="radio" data-bg="zodiac"><i style="background-image:url(bg/zodiac-t.jpg)"></i>星座</button><button role="radio" data-bg="classic"><i style="background:radial-gradient(ellipse at 50% 40%,#2c3d6e,#111a33)"></i>經典</button></div>
+    <h3 class="sh">牌背</h3>
+    <div class="cbpick" id="cbPick" role="radiogroup" aria-label="牌背"><button role="radio" data-cb="classic"><i style="background:radial-gradient(circle at 50% 50%,#2b3a66 0 16%,transparent 17%),repeating-linear-gradient(45deg,#1d2850 0 4px,#24315c 4px 8px);box-shadow:inset 0 0 0 2px #e2bc5c"></i>經典</button><button role="radio" data-cb="eye"><i style="background-image:url(backs/eye-t.jpg)"></i>太陽之眼</button><button role="radio" data-cb="sunmoon"><i style="background-image:url(backs/sunmoon-t.jpg)"></i>日月花框</button><button role="radio" data-cb="stars"><i style="background-image:url(backs/stars-t.jpg)"></i>三重星芒</button><button role="radio" data-cb="oval"><i style="background-image:url(backs/oval-t.jpg)"></i>星空之窗</button><button role="radio" data-cb="harlequin"><i style="background-image:url(backs/harlequin-t.jpg)"></i>酒紅菱格</button><button role="radio" data-cb="phases"><i style="background-image:url(backs/phases-t.jpg)"></i>月相</button><button role="radio" data-cb="ivory"><i style="background-image:url(backs/ivory-t.jpg)"></i>象牙花紋</button><button role="radio" data-cb="mandala"><i style="background-image:url(backs/mandala-t.jpg)"></i>曼陀羅</button></div>
     <div class="mode" id="mode" role="radiogroup" aria-label="正逆位設定"><button role="radio" data-up="0">正逆位都用<small>洗牌會產生逆位</small></button><button role="radio" data-up="1">只用正位<small>所有牌都正著抽出</small></button></div>
     <div class="opts2">
       <label class="tog" id="turnLbl"><input type="checkbox" id="optTurn" checked> 鴿尾式把一半轉向</label>
@@ -1083,6 +1094,17 @@ $('nDraw').addEventListener('change',()=>setN(lim()));
 $('nPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n)});
 addEventListener('resize',()=>{if(spread&&!busy&&location.hash==='#draw')renderRibbon(false)});
 
+/* ---- 牌背：記住選擇，套用到占卜室、記憶配對、占卜小館的所有牌背 ---- */
+const CBS=['classic','eye','sunmoon','stars','oval','harlequin','phases','ivory','mandala'];
+function setCB(k){
+ if(!CBS.includes(k))k='classic';store.set('cb',k);
+ const r=document.documentElement;
+ if(k==='classic'){delete r.dataset.cb;r.style.removeProperty('--cbimg')}
+ else{r.dataset.cb=k;r.style.setProperty('--cbimg',`url(backs/${k}.jpg)`)}
+ const pk=$('cbPick');if(pk)[...pk.children].forEach(b=>{const on=b.dataset.cb===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+}
+$('cbPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCB(b.dataset.cb)});
+setCB(store.get('cb','classic'));
 window.addEventListener('hashchange',route);
 route();
 }
