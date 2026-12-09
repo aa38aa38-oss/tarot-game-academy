@@ -70,7 +70,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-home">
   <div class="wrap">
-    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-09 v9・八款牌背</p></div>
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-09 v10・日月花框預設</p></div>
     <div class="tiles">
       <a class="tile feat" href="#draw">
         <img class="ticon" src="icons/draw.jpg" alt="" width="96" height="96">
@@ -436,9 +436,9 @@ html[data-cb] .back::after,html[data-cb] .db::after,html[data-cb] .rb::after,htm
     <div class="dctl mini" id="methods"></div>
     <div class="slog" id="sLog" aria-live="polite"></div>
     <h3 class="sh">桌布</h3>
-    <div class="bgpick" id="bgPick" role="radiogroup" aria-label="桌布"><button role="radio" data-bg="sun"><i style="background-image:url(bg/sun-t.jpg)"></i>日月</button><button role="radio" data-bg="dragon"><i style="background-image:url(bg/dragon-t.jpg)"></i>龍</button><button role="radio" data-bg="zodiac"><i style="background-image:url(bg/zodiac-t.jpg)"></i>星座</button><button role="radio" data-bg="classic"><i style="background:radial-gradient(ellipse at 50% 40%,#2c3d6e,#111a33)"></i>經典</button></div>
+    <div class="bgpick" id="bgPick" role="radiogroup" aria-label="桌布"><button role="radio" data-bg="dragon"><i style="background-image:url(bg/dragon-t.jpg)"></i>龍</button><button role="radio" data-bg="sun"><i style="background-image:url(bg/sun-t.jpg)"></i>日月</button><button role="radio" data-bg="zodiac"><i style="background-image:url(bg/zodiac-t.jpg)"></i>星座</button><button role="radio" data-bg="classic"><i style="background:radial-gradient(ellipse at 50% 40%,#2c3d6e,#111a33)"></i>經典</button></div>
     <h3 class="sh">牌背</h3>
-    <div class="cbpick" id="cbPick" role="radiogroup" aria-label="牌背"><button role="radio" data-cb="classic"><i style="background:radial-gradient(circle at 50% 50%,#2b3a66 0 16%,transparent 17%),repeating-linear-gradient(45deg,#1d2850 0 4px,#24315c 4px 8px);box-shadow:inset 0 0 0 2px #e2bc5c"></i>經典</button><button role="radio" data-cb="eye"><i style="background-image:url(backs/eye-t.jpg)"></i>太陽之眼</button><button role="radio" data-cb="sunmoon"><i style="background-image:url(backs/sunmoon-t.jpg)"></i>日月花框</button><button role="radio" data-cb="stars"><i style="background-image:url(backs/stars-t.jpg)"></i>三重星芒</button><button role="radio" data-cb="oval"><i style="background-image:url(backs/oval-t.jpg)"></i>星空之窗</button><button role="radio" data-cb="harlequin"><i style="background-image:url(backs/harlequin-t.jpg)"></i>酒紅菱格</button><button role="radio" data-cb="phases"><i style="background-image:url(backs/phases-t.jpg)"></i>月相</button><button role="radio" data-cb="ivory"><i style="background-image:url(backs/ivory-t.jpg)"></i>象牙花紋</button><button role="radio" data-cb="mandala"><i style="background-image:url(backs/mandala-t.jpg)"></i>曼陀羅</button></div>
+    <div class="cbpick" id="cbPick" role="radiogroup" aria-label="牌背"><button role="radio" data-cb="sunmoon"><i style="background-image:url(backs/sunmoon-t.jpg)"></i>日月花框</button><button role="radio" data-cb="classic"><i style="background:radial-gradient(circle at 50% 50%,#2b3a66 0 16%,transparent 17%),repeating-linear-gradient(45deg,#1d2850 0 4px,#24315c 4px 8px);box-shadow:inset 0 0 0 2px #e2bc5c"></i>經典</button><button role="radio" data-cb="eye"><i style="background-image:url(backs/eye-t.jpg)"></i>太陽之眼</button><button role="radio" data-cb="stars"><i style="background-image:url(backs/stars-t.jpg)"></i>三重星芒</button><button role="radio" data-cb="oval"><i style="background-image:url(backs/oval-t.jpg)"></i>星空之窗</button><button role="radio" data-cb="harlequin"><i style="background-image:url(backs/harlequin-t.jpg)"></i>酒紅菱格</button><button role="radio" data-cb="phases"><i style="background-image:url(backs/phases-t.jpg)"></i>月相</button><button role="radio" data-cb="ivory"><i style="background-image:url(backs/ivory-t.jpg)"></i>象牙花紋</button><button role="radio" data-cb="mandala"><i style="background-image:url(backs/mandala-t.jpg)"></i>曼陀羅</button></div>
     <div class="mode" id="mode" role="radiogroup" aria-label="正逆位設定"><button role="radio" data-up="0">正逆位都用<small>洗牌會產生逆位</small></button><button role="radio" data-up="1">只用正位<small>所有牌都正著抽出</small></button></div>
     <div class="opts2">
       <label class="tog" id="turnLbl"><input type="checkbox" id="optTurn" checked> 鴿尾式把一半轉向</label>
@@ -1004,7 +1004,7 @@ function select(k){
  armHide();
 }
 /* 轉向按鈕出現一陣子就收起來；正在操作時會重新計時 */
-function armHide(){clearTimeout(select._t);select._t=setTimeout(()=>{if(spin)return armHide();select(-1)},3000)}
+function armHide(){clearTimeout(select._t);select._t=setTimeout(()=>{if(spin)return armHide();select(-1)},2000)}
 const openSlot=k=>{const d=drawn[k];if(d.open)return;d.open=true;field.querySelector(`.fw[data-k="${k}"]`).classList.add('open');updSlot(k)};
 function startFdrag(k,e,fromRibbon){
  const d=drawn[k],el=field.querySelector(`.fw[data-k="${k}"]`);if(!el)return;
@@ -1095,16 +1095,16 @@ $('nPre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 addEventListener('resize',()=>{if(spread&&!busy&&location.hash==='#draw')renderRibbon(false)});
 
 /* ---- 牌背：記住選擇，套用到占卜室、記憶配對、占卜小館的所有牌背 ---- */
-const CBS=['classic','eye','sunmoon','stars','oval','harlequin','phases','ivory','mandala'];
+const CBS=['sunmoon','classic','eye','stars','oval','harlequin','phases','ivory','mandala'];
 function setCB(k){
- if(!CBS.includes(k))k='classic';store.set('cb',k);
+ if(!CBS.includes(k))k='sunmoon';store.set('cb2',k);
  const r=document.documentElement;
  if(k==='classic'){delete r.dataset.cb;r.style.removeProperty('--cbimg')}
  else{r.dataset.cb=k;r.style.setProperty('--cbimg',`url(backs/${k}.jpg)`)}
  const pk=$('cbPick');if(pk)[...pk.children].forEach(b=>{const on=b.dataset.cb===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
 }
 $('cbPick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCB(b.dataset.cb)});
-setCB(store.get('cb','classic'));
+setCB(store.get('cb2','sunmoon'));
 window.addEventListener('hashchange',route);
 route();
 }
