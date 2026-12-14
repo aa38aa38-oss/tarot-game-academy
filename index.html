@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
+@font-face{font-family:"GenYo";src:url(fonts/genyo-b.woff) format("woff");font-weight:100 900;font-display:swap}
+@font-face{font-family:"GenSeki";src:url(fonts/genseki-r.woff) format("woff");font-weight:100 550;font-display:swap}
+@font-face{font-family:"GenSeki";src:url(fonts/genseki-b.woff) format("woff");font-weight:551 900;font-display:swap}
 /* VOICE: 夜晚占卜桌上的遊戲學院，安靜、有手感
    IDEA: 深色桌布上的牌卡、場景與占卜小館
    PICTURE: 每個遊戲本身就是畫面：牌陣、牌面場景、顧客與三張牌
@@ -16,16 +19,16 @@
 :root{color-scheme:light dark;--bg:light-dark(#18213a,#0c1120);--felt:light-dark(#222d4c,#141b30);--ink:#f3eee2;--dim:#b3b9cc;--gold:#e2bc5c;--ivory:#fbf6ea;--card-ink:#2a2418;--fire:#c8471b;--water:#23679f;--air:#9a7710;--earth:#2f7a4a;--ok:#6cc58a;--bad:#ef7a63}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#0c1120;--felt:#141b30}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "GenSeki","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
-h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:"GenYo","Noto Serif TC",serif;line-height:1.1;text-wrap:balance;margin:0}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
 .view{display:none}.view.on{display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--gold);color:#1a1606;font-weight:700;font-size:16px;cursor:pointer}
 .btn.ghost{background:none;border:1px solid rgba(226,188,92,.5);color:var(--gold)}
 .btn:focus-visible,.tile:focus-visible,.opt:focus-visible,.case:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .stat{background:var(--felt);border-radius:10px;padding:6px 8px;text-align:center}
-.stat b{display:block;font:700 20px/1.2 "Noto Serif TC",serif;color:var(--gold);white-space:nowrap}
+.stat b{display:block;font:700 20px/1.2 "GenYo","Noto Serif TC",serif;color:var(--gold);white-space:nowrap}
 .stat span{font-size:13px;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -43,7 +46,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .bar .wrap{display:flex;align-items:center;gap:10px;min-height:52px}
 .bar a{color:var(--gold);text-decoration:none;font-weight:700;min-height:44px;display:flex;align-items:center;padding-right:6px}
 .bar a[hidden]{display:none}
-.bar .ttl{font:700 17px "Noto Serif TC",serif;flex:1}
+.bar .ttl{font:700 17px "GenYo","Noto Serif TC",serif;flex:1}
 .bar .coins{font-size:14px;color:var(--gold);white-space:nowrap}
 .bar .coins[hidden],.bar .ttl[hidden],.bar .dhead[hidden]{display:none}
 .bar .dhead{display:flex;flex:1;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0}
@@ -70,7 +73,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-home">
   <div class="wrap">
-    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-09 v10・日月花框預設</p></div>
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-14 v12・源樣明體＋源石黑體</p></div>
     <div class="tiles">
       <a class="tile feat" href="#draw">
         <img class="ticon" src="icons/draw.jpg" alt="" width="96" height="96">
@@ -110,10 +113,10 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .back::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);font-size:clamp(12px,3.4vw,20px)}
 .face{transform:rotateY(180deg);background:var(--ivory);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 2px var(--c),0 2px 3px rgba(0,0,0,.35)}
 .face::before{content:"";position:absolute;inset:0 0 auto;height:22%;background:var(--c);opacity:.16}
-.face .r{font:900 clamp(15px,4.6vw,26px)/1 "Noto Serif TC",serif}
+.face .r{font:900 clamp(15px,4.6vw,26px)/1 "GenYo","Noto Serif TC",serif}
 .face svg{width:52%;height:auto}
 .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.face .badge{position:absolute;left:2px;top:2px;min-width:16px;padding:0 3px;border-radius:4px;background:var(--c);color:#fff;font:700 11px/16px "Noto Sans TC",sans-serif;text-align:center;z-index:1}
+.face .badge{position:absolute;left:2px;top:2px;min-width:16px;padding:0 3px;border-radius:4px;background:var(--c);color:#fff;font:700 11px/16px "GenSeki","Noto Sans TC",sans-serif;text-align:center;z-index:1}
 .grid.busy{pointer-events:none}
 .card{will-change:transform}
 .card.done{cursor:default}.card.done .face{opacity:.5}
@@ -134,7 +137,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:14px}
 .law{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px}
 .law td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
-.law td:first-child{font:700 16px "Noto Serif TC",serif;color:var(--gold);width:3.2em;white-space:nowrap}
+.law td:first-child{font:700 16px "GenYo","Noto Serif TC",serif;color:var(--gold);width:3.2em;white-space:nowrap}
 .box .btn{width:100%}
 </style>
 <section class="view" id="v-memory">
@@ -169,7 +172,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 0 40px}
 .case{background:var(--felt);border:1px solid rgba(226,188,92,.22);border-radius:12px;padding:8px;cursor:pointer;text-align:center}
 .case svg{width:100%;height:auto;border-radius:6px;display:block}
-.case b{display:block;margin-top:6px;font:700 15px "Noto Serif TC",serif}
+.case b{display:block;margin-top:6px;font:700 15px "GenYo","Noto Serif TC",serif}
 .case span{font-size:13px;color:var(--gold);letter-spacing:2px}
 .intro{padding:16px 0 0}.intro p{color:var(--dim);margin:6px 0 0}
 .det{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 0 40px}
@@ -179,7 +182,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .scene svg.shake{animation:shake .35s}
 .clue{background:var(--felt);border-radius:14px;padding:14px}
 .clue .lbl{font-size:13px;color:var(--dim)}
-.clue .q{font:700 19px/1.35 "Noto Serif TC",serif;margin:4px 0 8px}
+.clue .q{font:700 19px/1.35 "GenYo","Noto Serif TC",serif;margin:4px 0 8px}
 .lives{color:var(--gold);font-size:14px}
 .found{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .found li{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;font-size:14px}
@@ -221,7 +224,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .shop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 0 6px;flex-wrap:wrap}
 .shop h2{font-size:24px}.shop span{color:var(--dim);font-size:14px}
 .guest{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;background:var(--felt);border-radius:16px;padding:12px}
-.ava{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:900 24px "Noto Serif TC",serif;color:#fff}
+.ava{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:900 24px "GenYo","Noto Serif TC",serif;color:#fff}
 .guest b{font-size:16px}.guest small{color:var(--dim);font-size:13px;margin-left:6px}
 .bubble{margin-top:4px;background:var(--ivory);color:var(--card-ink);border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:16px}
 .spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 8px}
@@ -229,15 +232,15 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .pos{text-align:center;font-size:13px;color:var(--dim);margin-bottom:4px}
 .rc{aspect-ratio:5/7.6;border-radius:9px;background:var(--ivory);color:var(--c);box-shadow:inset 0 0 0 3px var(--c),0 4px 10px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;animation:deal .45s both}
 .rc.back2{background:repeating-linear-gradient(45deg,#1d2850 0 5px,#24315c 5px 10px);box-shadow:inset 0 0 0 3px var(--gold);animation:none}
-.rc .num{font:900 clamp(16px,4.5vw,24px)/1 "Noto Serif TC",serif}
+.rc .num{font:900 clamp(16px,4.5vw,24px)/1 "GenYo","Noto Serif TC",serif}
 .rc svg{width:44%;height:auto}
-.rc .nm{font:700 clamp(13px,3.6vw,16px)/1.2 "Noto Serif TC",serif;color:var(--card-ink)}
+.rc .nm{font:700 clamp(13px,3.6vw,16px)/1.2 "GenYo","Noto Serif TC",serif;color:var(--card-ink)}
 .rc .kw{font-size:13px;color:#5d5444;line-height:1.3}
 .rc.maj{--c:#7a5c12;background:linear-gradient(#fbf6ea,#f3e6c4)}
 .spread .rc.art{flex:none}.rc.art{aspect-ratio:auto;padding:0;overflow:hidden;background:#e9e0c8;box-shadow:0 0 0 2px var(--c),0 4px 10px rgba(0,0,0,.35)}
 .rc.art img{display:block;width:100%;height:auto;aspect-ratio:200/344;object-fit:cover}
 .cap{text-align:center;margin-top:6px;line-height:1.3}
-.cap b{display:block;font:700 15px/1.25 "Noto Serif TC",serif;color:var(--ink)}
+.cap b{display:block;font:700 15px/1.25 "GenYo","Noto Serif TC",serif;color:var(--ink)}
 .cap span{display:block;font-size:13px;color:var(--dim);margin-top:2px}
 .cap i{font-style:normal;color:var(--c);font-size:13px}
 @keyframes deal{from{transform:translateY(-16px) rotate(-4deg);opacity:0}}
@@ -264,8 +267,8 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 <!-- ================= 抽牌台 ================= -->
 <style>
 .mode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:var(--felt);border:1px solid rgba(226,188,92,.3)}
-.mode button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--dim);font:700 15px "Noto Serif TC",serif;cursor:pointer}
-.mode button small{display:block;font:400 12px "Noto Sans TC",sans-serif;margin-top:1px}
+.mode button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--dim);font:700 15px "GenYo","Noto Serif TC",serif;cursor:pointer}
+.mode button small{display:block;font:400 12px "GenSeki","Noto Sans TC",sans-serif;margin-top:1px}
 .mode button.on{background:var(--gold);color:#1a1606}
 .mode button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .tog.off{opacity:.4}
@@ -289,8 +292,8 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 @media(hover:hover){.rb:hover{translate:0 -12px}}
 .thint{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:13px;color:var(--gold);pointer-events:none;text-shadow:0 1px 3px #000}
 .dctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.mth{background:var(--felt);border:1px solid rgba(226,188,92,.3);border-radius:12px;padding:8px 6px;cursor:pointer;min-height:48px;font:700 15px "Noto Serif TC",serif;color:var(--gold)}
-.mth small{display:block;font:400 12px "Noto Sans TC",sans-serif;color:var(--dim);margin-top:2px}
+.mth{background:var(--felt);border:1px solid rgba(226,188,92,.3);border-radius:12px;padding:8px 6px;cursor:pointer;min-height:48px;font:700 15px "GenYo","Noto Serif TC",serif;color:var(--gold)}
+.mth small{display:block;font:400 12px "GenSeki","Noto Sans TC",sans-serif;color:var(--dim);margin-top:2px}
 .mth:disabled{opacity:.45;cursor:default}
 .mth:focus-visible,.dcard:focus-visible,.tl:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .slog{font-size:13px;color:var(--dim);min-height:20px;margin-top:8px}
@@ -300,7 +303,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .sh{font-size:19px;margin:18px 0 10px}
 .cnt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cnt .btn{min-width:46px;padding:0 12px}
-.cnt input{width:68px;height:46px;border-radius:12px;border:1px solid rgba(226,188,92,.5);background:var(--felt);color:var(--ink);font:700 20px "Noto Serif TC",serif;text-align:center}
+.cnt input{width:68px;height:46px;border-radius:12px;border:1px solid rgba(226,188,92,.5);background:var(--felt);color:var(--ink);font:700 20px "GenYo","Noto Serif TC",serif;text-align:center}
 .pre{display:flex;gap:6px;flex-wrap:wrap}
 .pre button{min-height:40px;min-width:44px;border-radius:10px;border:1px solid rgba(226,188,92,.3);background:none;color:var(--dim);cursor:pointer;font-size:14px;padding:0 8px}
 .pre button.on{background:var(--gold);color:#1a1606;border-color:var(--gold)}
@@ -321,7 +324,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .dcard .bk,.dcard .fc{position:absolute;inset:0;border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
 .dcard .bk{background:radial-gradient(circle at 50% 50%,#2b3a66 0 16%,transparent 17%),repeating-linear-gradient(45deg,#1d2850 0 4px,#24315c 4px 8px);box-shadow:inset 0 0 0 2px var(--gold),0 3px 6px rgba(0,0,0,.4)}
 .dcard .bk::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:var(--gold);font-size:18px}
-.dcard .fc{transform:rotateY(180deg);background:var(--ivory);box-shadow:0 0 0 2px var(--c),0 3px 8px rgba(0,0,0,.45);display:grid;place-items:center;padding:6px;color:var(--c);font:900 15px/1.3 "Noto Serif TC",serif}
+.dcard .fc{transform:rotateY(180deg);background:var(--ivory);box-shadow:0 0 0 2px var(--c),0 3px 8px rgba(0,0,0,.45);display:grid;place-items:center;padding:6px;color:var(--c);font:900 15px/1.3 "GenYo","Noto Serif TC",serif}
 .dcard .fc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tools{display:flex;gap:6px;margin-top:12px;visibility:hidden}
 .dslot.open .tools{visibility:visible}
@@ -329,7 +332,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .tl.knob{width:auto;padding:0 10px;border-radius:19px;font-size:13px;touch-action:none;cursor:grab}
 .dcap{margin-top:6px;line-height:1.3;opacity:0;transition:opacity .3s}
 .dslot.open .dcap{opacity:1}
-.dcap b{display:block;font:700 15px "Noto Serif TC",serif}
+.dcap b{display:block;font:700 15px "GenYo","Noto Serif TC",serif}
 .dcap .ori{display:inline-block;margin:3px 0;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgba(108,197,138,.2);color:var(--ok)}
 .dcap .ori.r{background:rgba(239,122,99,.2);color:var(--bad)}
 .dcap .ori.s{background:rgba(226,188,92,.2);color:var(--gold)}
@@ -356,10 +359,10 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .ftools{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;display:none;gap:6px;z-index:2}
 .fw.sel .ftools{display:flex}
 .ftools .tl{background:rgba(10,14,28,.85);white-space:nowrap;flex:none}
-.fno{position:absolute;left:-6px;top:-8px;z-index:1;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#1a1606;font:700 12px/20px "Noto Sans TC",sans-serif;text-align:center;padding:0 5px}
+.fno{position:absolute;left:-6px;top:-8px;z-index:1;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#1a1606;font:700 12px/20px "GenSeki","Noto Sans TC",sans-serif;text-align:center;padding:0 5px}
 .dtoast{position:absolute;left:50%;top:40px;translate:-50% 0;width:min(92%,420px);z-index:9000;background:rgba(10,14,28,.9);border:1px solid rgba(226,188,92,.5);border-radius:14px;padding:9px 14px;font-size:15px;display:none;cursor:pointer}
 .dtoast.on{display:block}
-.dtoast b{font:700 17px "Noto Serif TC",serif;color:var(--gold)}
+.dtoast b{font:700 17px "GenYo","Noto Serif TC",serif;color:var(--gold)}
 .dtoast .ori{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;background:rgba(108,197,138,.2);color:var(--ok)}
 .dtoast .ori.r{background:rgba(239,122,99,.2);color:var(--bad)}
 .dtoast .ori.s{background:rgba(226,188,92,.2);color:var(--gold)}
@@ -370,9 +373,9 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .tray.list{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .lrow{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:center;background:var(--felt);border-radius:12px;padding:8px 12px;cursor:pointer;border:1px solid transparent}
 .lrow:focus-visible{outline:3px solid var(--ink)}
-.lrow .n{grid-row:span 2;font:700 16px "Noto Serif TC",serif;color:var(--gold);text-align:center}
-.lrow b{font:700 15px "Noto Serif TC",serif}
-.lrow b .ori{margin-left:6px;font:700 12px "Noto Sans TC",sans-serif;padding:1px 8px;border-radius:9px;background:rgba(108,197,138,.2);color:var(--ok)}
+.lrow .n{grid-row:span 2;font:700 16px "GenYo","Noto Serif TC",serif;color:var(--gold);text-align:center}
+.lrow b{font:700 15px "GenYo","Noto Serif TC",serif}
+.lrow b .ori{margin-left:6px;font:700 12px "GenSeki","Noto Sans TC",sans-serif;padding:1px 8px;border-radius:9px;background:rgba(108,197,138,.2);color:var(--ok)}
 .lrow b .ori.r{background:rgba(239,122,99,.2);color:var(--bad)}
 .lrow b .ori.s{background:rgba(226,188,92,.2);color:var(--gold)}
 .lrow span{font-size:13px;color:var(--dim)}
