@@ -70,7 +70,7 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 </style>
 <section class="view" id="v-home">
   <div class="wrap">
-    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-14 v14・大切牌鈕＋放大看牌</p></div>
+    <div class="hero"><h1>塔羅遊戲學院</h1><p>不用背牌義。自己洗牌抽牌，再配對、找符號、幫客人解牌，玩著玩著就會讀牌了。</p><p style="font-size:13px;color:var(--gold);margin-top:6px">版本 2026-12-14 v15・牌在桌上縮放</p></div>
     <div class="tiles">
       <a class="tile feat" href="#draw">
         <img class="ticon" src="icons/draw.jpg" alt="" width="96" height="96">
@@ -346,14 +346,14 @@ h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;mar
 .dtable.big .stage::before{content:"";position:absolute;left:14px;right:14px;top:0;border-top:1px dashed rgba(226,188,92,.28)}
 .field{position:absolute;inset:0;z-index:4;pointer-events:none}
 .fw{position:absolute;left:0;top:0;width:var(--fwid,80px);pointer-events:auto;touch-action:none;cursor:grab}
-.fw .fr{width:100%;aspect-ratio:200/344;transform:rotate(var(--rot,0deg));transition:transform .35s cubic-bezier(.3,.7,.3,1)}
+.fw .fr{width:100%;aspect-ratio:200/344;transform:rotate(var(--rot,0deg));scale:var(--sc,1);transition:transform .35s cubic-bezier(.3,.7,.3,1),scale .28s cubic-bezier(.2,.8,.3,1)}
 .fw.live .fr{transition:none}
 .fw.drag{cursor:grabbing}
-.fw.drag .fr{scale:1.07;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+.fw.drag .fr{scale:calc(var(--sc,1) * 1.07);filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
 .fw .dcard{pointer-events:none}
 .fw.open .dcard .in{transform:rotateY(180deg)}
 .fw.sel .dcard .fc{box-shadow:0 0 0 3px #fff3c4,0 4px 12px rgba(0,0,0,.5)}
-.ftools{position:absolute;left:50%;top:calc(100% + 8px);translate:-50% 0;display:none;gap:6px;z-index:2}
+.ftools{position:absolute;left:50%;top:calc(100% * (.5 + var(--sc,1) / 2) + 8px);translate:-50% 0;display:none;gap:6px;z-index:2}
 .fw.sel .ftools{display:flex}
 .ftools .tl{background:rgba(10,14,28,.85);white-space:nowrap;flex:none}
 .fno{position:absolute;left:-6px;top:-8px;z-index:1;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#1a1606;font:700 12px/20px "Noto Sans TC",sans-serif;text-align:center;padding:0 5px}
@@ -412,12 +412,6 @@ html[data-cb] .back::after,html[data-cb] .db::after,html[data-cb] .rb::after,htm
 .bigcut:disabled{opacity:.55;cursor:default}
 .bigcut:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @keyframes cutGlow{50%{box-shadow:0 0 0 10px rgba(226,188,92,.07),0 0 64px rgba(226,188,92,.55)}}
-/* ---- 放大看牌：雙指縮放、單指拖動、點兩下放大、點一下關閉 ---- */
-.zv{position:fixed;inset:0;z-index:60;background:rgba(4,6,12,.92);touch-action:none;overflow:hidden;opacity:0;transition:opacity .2s;user-select:none;-webkit-user-select:none}
-.zv.on{opacity:1}.zv[hidden]{display:none}
-.zv img{position:absolute;left:50%;top:50%;object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);transform-origin:50% 50%;will-change:transform;pointer-events:none;-webkit-user-drag:none}
-.zvx{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:46px;height:46px;border-radius:23px;border:1px solid rgba(226,188,92,.5);background:rgba(10,14,28,.75);color:var(--gold);font-size:28px;line-height:1;cursor:pointer;z-index:2}
-.zvh{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:13px;margin:0;pointer-events:none}
 /* ---- 手機橫放：桌布在左邊佔滿高度，洗牌按鈕與設定在右欄 ---- */
 @media (orientation:landscape) and (max-height:520px){
  #v-draw .dwrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:10px;align-items:start;padding:4px max(8px,env(safe-area-inset-right)) 40px max(8px,env(safe-area-inset-left))}
@@ -440,7 +434,6 @@ html[data-cb] .back::after,html[data-cb] .db::after,html[data-cb] .rb::after,htm
 </style>
 <section class="view" id="v-draw">
   <div class="wrap dwrap">
-    <div class="zv" id="zv" hidden><img id="zvImg" alt="" draggable="false"><button class="zvx" id="zvX" type="button" aria-label="關閉放大">×</button><p class="zvh">雙指縮放・單指拖動・點兩下放大・點一下關閉</p></div>
     <div class="dtable big" id="dtable">
       <svg class="dsym" id="dsym" viewBox="0 0 400 290" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
       <div class="stage" id="stage">
@@ -468,7 +461,7 @@ html[data-cb] .back::after,html[data-cb] .db::after,html[data-cb] .rb::after,htm
     <div class="cnt"><button class="btn ghost" id="nMinus" aria-label="少一張">−</button><input type="number" id="nDraw" min="1" max="78" value="78" inputmode="numeric" aria-label="抽牌張數"><button class="btn ghost" id="nPlus" aria-label="多一張">＋</button><div class="pre" id="nPre"></div></div>
     <div class="trayh"><h3 id="trayT">你的牌</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="tidy">排整齊</button><button class="btn ghost" id="flipAll">全部翻開</button><button class="btn ghost" id="backAll">收回牌堆</button></div></div>
     <div class="tray list" id="tray"></div>
-    <p class="dnote">抽牌：點牌陣裡的一張牌，或按住往上拖，拖到桌布上任何位置再放開。桌上的牌可以隨時拖來拖去；點一下蓋著的牌就翻開。點翻開的牌會出現 ↺ ↻ 和「拖曳轉」，可以轉到任何角度：接近直立算正位，接近倒立算逆位，側躺算橫放。</p>
+    <p class="dnote">抽牌：點牌陣裡的一張牌，或按住往上拖，拖到桌布上任何位置再放開。桌上的牌可以隨時拖來拖去；點一下蓋著的牌就翻開。點翻開的牌會出現 ↺ ↻ 和「拖曳轉」，可以轉到任何角度：接近直立算正位，接近倒立算逆位，側躺算橫放。想讓客人看清楚細節：兩根手指放在牌上往外撥開就會放大、捏合就縮小，兩指一起移動可以把牌拖到桌上任何地方；在牌上點兩下也能放大或還原。</p>
   </div>
 </section>
 
@@ -998,8 +991,8 @@ function pull(el,at){
 const oriOf=r=>{const a=((r%360)+360)%360;return a<=45||a>=315?['正位','']:a>=135&&a<=225?['逆位','r']:['橫放','s']};
 function cardHTML(d,k){
  const c=FULL[d.i],col=c.m!=null?'#b08a2a':SUITS[c.s].c;
- return `<div class="fw${d.open?' open':''}" data-k="${k}" role="button" tabindex="0" aria-label="第 ${k+1} 張，蓋著，點一下翻開"><div class="fr" style="--rot:${d.rot}deg"><div class="dcard" style="--c:${col}"><div class="in"><div class="bk"></div><div class="fc">${hasArt?`<img src="${cSrc(c)}" alt="" draggable="false">`:`<span>${cName(c)}</span>`}</div></div></div></div>
- <div class="ftools"><button class="tl" data-r="-90" aria-label="逆時針轉 90 度">↺</button><button class="tl knob" aria-label="按住拖曳旋轉">⟳ 拖曳轉</button><button class="tl" data-r="90" aria-label="順時針轉 90 度">↻</button><button class="tl zm" aria-label="放大看細節">放大</button></div></div>`;
+ return `<div class="fw${d.open?' open':''}" data-k="${k}" style="--sc:${d.sc||1}" role="button" tabindex="0" aria-label="第 ${k+1} 張，蓋著，點一下翻開"><div class="fr" style="--rot:${d.rot}deg"><div class="dcard" style="--c:${col}"><div class="in"><div class="bk"></div><div class="fc">${hasArt?`<img src="${(d.sc||1)>1.25?hdSrc(c):cSrc(c)}" alt="" draggable="false">`:`<span>${cName(c)}</span>`}</div></div></div></div>
+ <div class="ftools"><button class="tl" data-r="-90" aria-label="逆時針轉 90 度">↺</button><button class="tl knob" aria-label="按住拖曳旋轉">⟳ 拖曳轉</button><button class="tl" data-r="90" aria-label="順時針轉 90 度">↻</button></div></div>`;
 }
 function rowHTML(d,k){
  const c=FULL[d.i],[t,cl]=oriOf(d.rot),a=((Math.round(d.rot)%360)+360)%360;
@@ -1051,10 +1044,13 @@ addEventListener('pointermove',e=>{
  if(!fdrag.moved)return;
  moveTo(drawn[fdrag.k],fdrag.ox+dx,fdrag.oy+dy);placeEl(fdrag.k);
 });
+let lastTap=null;
 const endF=e=>{
  if(!fdrag||e.pointerId!==fdrag.id)return;const f=fdrag;fdrag=null;f.el.classList.remove('drag');
  if(f.moved)return;
- const d=drawn[f.k];
+ const d=drawn[f.k],now=performance.now();
+ if(lastTap&&lastTap.k===f.k&&now-lastTap.t<330){lastTap=null;select(-1);setSc(f.k,(d.sc||1)>1.05?1:2.4,true);return}
+ lastTap={k:f.k,t:now};
  if(!d.open){openSlot(f.k);select(f.k);showInfo(f.k)}
  else if(selK===f.k){select(-1)}else{select(f.k);showInfo(f.k)}
 };
@@ -1089,70 +1085,44 @@ const endSpin=e=>{
  d.rot=Math.round(d.rot);spin.w.classList.remove('live');updSlot(spin.k);spin=null;armHide();
 };
 field.addEventListener('pointerup',endSpin);field.addEventListener('pointercancel',endSpin);
-/* ---- 放大看牌：在桌上的翻開牌放兩指往外撥，或按「放大」 ---- */
-const zv=$('zv'),zvImg=$('zvImg');let Z=null;
-const zFit=()=>{const r=1200/720,bh=Math.min(innerHeight*.84,innerWidth*.92*r);return{bw:bh/r,bh}};
-function zApply(anim){zvImg.style.transition=anim?'transform .26s cubic-bezier(.2,.8,.3,1)':'none';zvImg.style.transform=`translate(${Z.tx}px,${Z.ty}px) scale(${Z.s}) rotate(${Z.rot}deg)`}
-function zBase(){const p=[...Z.pts.values()];Z.g={s0:Z.s,tx0:Z.tx,ty0:Z.ty};if(p.length>=2){Z.g.m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};Z.g.d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1}else if(p.length)Z.g.m={x:p[0].x,y:p[0].y}}
-function zOpen(k,ptrs){
- const d=drawn[k],el=field.querySelector(`.fw[data-k="${k}"]`);if(!d||!el||!hasArt)return;
- const c=FULL[d.i],f=zFit(),r=el.querySelector('.fr').getBoundingClientRect(),src=cSrc(c);
- Z={k,s:fsz().h/f.bh,tx:r.left+r.width/2-innerWidth/2,ty:r.top+r.height/2-innerHeight/2,rot:d.rot,pts:new Map(),g:null,tap:null,last:0};
- Object.assign(zvImg.style,{width:f.bw+'px',height:f.bh+'px',marginLeft:-f.bw/2+'px',marginTop:-f.bh/2+'px'});
- zvImg.src=src;const hd=new Image();hd.onload=()=>{if(Z&&Z.k===k)zvImg.src=hd.src};hd.src=src.replace('cards/','cards/hd/');
- zv.hidden=false;zApply(false);requestAnimationFrame(()=>zv.classList.add('on'));
- if(ptrs){ptrs.forEach(p=>Z.pts.set(p.id,{x:p.x,y:p.y}));zBase()}
- else requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!Z)return;Z.s=1;Z.tx=0;Z.ty=0;zApply(true)}));
+/* ---- 牌在桌上原地放大縮小：兩指撥開／捏合改變大小，兩指一起移動就拖著走 ---- */
+const hdSrc=c=>cSrc(c).replace('cards/','cards/hd/');
+const maxSc=()=>Math.max(3,dtable.clientHeight/fsz().h*1.4);
+function setSc(k,s,anim){
+ const d=drawn[k],el=field.querySelector(`.fw[data-k="${k}"]`);if(!d||!el)return;
+ d.sc=s;el.classList.toggle('live',!anim);el.style.setProperty('--sc',s);
+ if(anim){const {w,h}=fsz(),L=parseFloat(el.style.left),T=parseFloat(el.style.top);d.z=++dz;el.style.zIndex=dz}
+ if(s>1.25&&hasArt&&!el._hd){el._hd=true;const im=el.querySelector('.fc img'),hd=new Image();hd.onload=()=>{if(im)im.src=hd.src};hd.src=hdSrc(FULL[d.i])}
 }
-function zClose(){if(!Z)return;clearTimeout(Z.tt);Z=null;zv.classList.remove('on');setTimeout(()=>{if(!Z)zv.hidden=true},200)}
-function zMove(){
- const p=[...Z.pts.values()],C={x:innerWidth/2,y:innerHeight/2},g=Z.g;
- if(p.length>=2){const m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-  const s=Math.max(.15,Math.min(8,g.s0*d/g.d)),q=s/g.s0;Z.s=s;Z.tx=m.x-C.x-(g.m.x-C.x-g.tx0)*q;Z.ty=m.y-C.y-(g.m.y-C.y-g.ty0)*q}
- else if(p.length===1){Z.tx=g.tx0+p[0].x-g.m.x;Z.ty=g.ty0+p[0].y-g.m.y}
- zApply(false);
-}
-/* 在桌上拿著一張翻開的牌時，第二根手指一放下就改成放大模式 */
+let P=null;
+function pBase(){const p=[...P.pts.values()];P.s0=drawn[P.k].sc||1;P.c0={x:P.cx,y:P.cy};P.m0={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2};P.d0=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1}
+/* 手指已經按著一張牌時，第二根手指一放下就進入縮放 */
 dtable.addEventListener('pointerdown',e=>{
- if(!fdrag||e.pointerId===fdrag.id||!hasArt)return;
- const f=fdrag,d=drawn[f.k];if(!d||!d.open)return;
- e.preventDefault();e.stopPropagation();
- fdrag=null;f.el.classList.remove('drag');moveTo(d,f.ox,f.oy);placeEl(f.k);select(-1);
- zOpen(f.k,[{id:f.id,x:f.lx??f.sx,y:f.ly??f.sy},{id:e.pointerId,x:e.clientX,y:e.clientY}]);
+ if(!fdrag||e.pointerId===fdrag.id)return;
+ const f=fdrag;e.preventDefault();e.stopPropagation();
+ fdrag=null;f.el.classList.remove('drag');select(-1);lastTap=null;
+ const {w,h}=fsz();
+ P={k:f.k,el:f.el,pts:new Map([[f.id,{x:f.lx??f.sx,y:f.ly??f.sy}],[e.pointerId,{x:e.clientX,y:e.clientY}]]),cx:parseFloat(f.el.style.left)+w/2,cy:parseFloat(f.el.style.top)+h/2};
+ drawn[f.k].z=++dz;f.el.style.zIndex=dz;f.el.classList.add('live');pBase();
 },true);
-zv.addEventListener('pointerdown',e=>{
- if(!Z||e.target===$('zvX'))return;e.preventDefault();
- Z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{zv.setPointerCapture(e.pointerId)}catch(_){}
- zBase();Z.tap=Z.pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;
-});
 addEventListener('pointermove',e=>{
- if(!Z||!Z.pts.has(e.pointerId))return;
- Z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(Z.tap&&Math.hypot(e.clientX-Z.tap.x,e.clientY-Z.tap.y)>8)Z.tap=null;
- zMove();
+ if(!P||!P.pts.has(e.pointerId))return;
+ P.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const p=[...P.pts.values()];if(p.length<2)return;
+ const m={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+ setSc(P.k,Math.max(.4,Math.min(maxSc(),P.s0*d/P.d0)),false);
+ P.cx=P.c0.x+m.x-P.m0.x;P.cy=P.c0.y+m.y-P.m0.y;
+ const {w,h}=fsz();moveTo(drawn[P.k],P.cx-w/2,P.cy-h/2);placeEl(P.k);
 });
-const zUp=e=>{
- if(!Z||!Z.pts.has(e.pointerId))return;
- Z.pts.delete(e.pointerId);
- if(Z.pts.size){zBase();Z.tap=null;return}
- const tap=Z.tap&&performance.now()-Z.tap.t<300;Z.tap=null;
- if(tap){
-  const now=performance.now();
-  if(now-Z.last<330){clearTimeout(Z.tt);Z.last=0;
-   if(Z.s>1.3){Z.s=1;Z.tx=0;Z.ty=0}
-   else{const C={x:innerWidth/2,y:innerHeight/2},q=2.6/Z.s;Z.tx=e.clientX-C.x-(e.clientX-C.x-Z.tx)*q;Z.ty=e.clientY-C.y-(e.clientY-C.y-Z.ty)*q;Z.s=2.6}
-   zApply(true);
-  }else{Z.last=now;Z.tt=setTimeout(zClose,330)}
-  return;
- }
- if(Z.s<.55)zClose();
- else if(Z.s<1){Z.s=1;Z.tx=0;Z.ty=0;zApply(true)}
+const pUp=e=>{
+ if(!P||!P.pts.has(e.pointerId))return;
+ P.pts.delete(e.pointerId);
+ const k=P.k,el=P.el,rem=[...P.pts.entries()][0];P=null;el.classList.remove('live');
+ /* 放開一根手指後，剩下那根可以繼續拖著牌走 */
+ if(rem){const [id,pos]=rem;fdrag={k,el,id,sx:pos.x,sy:pos.y,lx:pos.x,ly:pos.y,ox:parseFloat(el.style.left),oy:parseFloat(el.style.top),moved:true};el.classList.add('drag')}
 };
-addEventListener('pointerup',zUp);addEventListener('pointercancel',zUp);
-$('zvX').addEventListener('click',zClose);
-addEventListener('keydown',e=>{if(e.key==='Escape')zClose()});
-document.addEventListener('gesturestart',e=>{if(Z||fdrag)e.preventDefault()});
-field.addEventListener('click',e=>{const b=e.target.closest('.tl.zm');if(!b)return;const k=+b.closest('.fw').dataset.k;select(-1);zOpen(k,null)});
+addEventListener('pointerup',pUp);addEventListener('pointercancel',pUp);
+document.addEventListener('gesturestart',e=>{if(P||fdrag)e.preventDefault()});
 $('tidy').onclick=()=>{drawn.forEach((d,k)=>{autoSpot(d,k);placeEl(k)})};
 $('flipAll').onclick=()=>drawn.forEach((_,k)=>setTimeout(()=>openSlot(k),k*90));
 addEventListener('resize',()=>{if(location.hash==='#draw')drawn.forEach((_,k)=>placeEl(k))});
