@@ -439,7 +439,7 @@ html[data-cb] .back::after,html[data-cb] .db::after,html[data-cb] .rb::after,htm
       <div class="stage" id="stage">
         <div class="pile" id="pile"></div>
         <div class="rwrap" id="rwrap" hidden><div class="ribbon" id="ribbon"></div></div>
-        <div class="thint" id="thint">先選一種洗法，洗好的牌會自動攤開</div>
+        <div class="thint" id="thint">先選一種洗法，洗好後按「攤牌」把牌攤開</div>
       </div>
       <div class="field" id="field"></div>
       <div class="dtoast" id="dToast" role="status"></div>
@@ -777,7 +777,8 @@ function answer(i){
 /* ---------- 抽牌台 ---------- */
 /* 牌堆每張記錄 {i, rv}：i 是 FULL 的索引，rv 是否倒放。
    抹牌：位置與方向都隨機。鴿尾式：切兩半交錯落下，勾選轉向時右半疊整疊轉 180°（順序顛倒、正逆互換）。
-   手洗法、切牌：只換位置，方向不變。洗完自動像荷官一樣把牌攤成一條弧線，點牌或往上滑就抽出。 */
+   手洗法、切牌：只換位置，方向不變。洗牌、切牌後牌堆維持疊好的樣子，可以連續洗；
+   按「攤牌」才像荷官一樣把牌攤成一條弧線，點牌或往上滑就抽出。 */
 const rnd=n=>{const a=new Uint32Array(1);(self.crypto||{getRandomValues:x=>{x[0]=Math.random()*2**32;return x}}).getRandomValues(a);return a[0]%n};
 const fyShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -847,7 +848,7 @@ function dMeter(){
  const h=$('thint');
  if(busy)h.textContent='';
  else if(!n)h.textContent='牌都抽完了，按「收回牌堆」或「新牌」';
- else if(!spread)h.textContent='先選一種洗法，洗好的牌會自動攤開';
+ else if(!spread)h.textContent=sLog.length?'洗好了！可以繼續洗或切牌，準備好就按「攤牌」':'先選一種洗法，洗好後按「攤牌」把牌攤開';
  else if(full())h.textContent=`已抽滿 ${lim()} 張。要再抽就把張數調多一點`;
  else h.textContent=`按住左右滑挑牌，往上一拉就抽出（還可以抽 ${lim()>=78?n:Math.min(n,lim()-drawn.length)} 張）`;
 }
@@ -919,7 +920,8 @@ async function runMethod(k){
   $('sLog').textContent=m.k==='reset'?'換了一副新牌：順序整齊、全部正位。':`${m.d}。洗牌紀錄：${sLog.join(' → ')}`;
   await guard(pileAnim(m.k),2200);
  }
- if(m.k!=='reset'&&dk.length)await guard(renderRibbon(true),2800);
+ // 只有「攤牌」才攤開；抹牌、鴿尾式、手洗、切牌洗完後牌堆維持疊好
+ if(m.k==='spread'&&dk.length)await guard(renderRibbon(true),2800);
  setBusy(false);
 }
 /* ---- 從牌陣抽牌：點一下自動放上桌，或按住往上拖到桌布任何位置 ---- */
